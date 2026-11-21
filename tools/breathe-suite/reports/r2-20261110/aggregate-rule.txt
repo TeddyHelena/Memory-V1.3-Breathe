@@ -1,0 +1,27 @@
+{
+  "A": {
+    "coverage": "79.63",
+    "avgChars": 101,
+    "avgMain": "3.23",
+    "precision": "43.25"
+  },
+  "B": {
+    "coverage": "90.74",
+    "avgChars": 105,
+    "avgMain": "3.38",
+    "precision": "43.25"
+  },
+  "C": {
+    "coverage": "90.74",
+    "avgChars": 105,
+    "avgMain": "3.38",
+    "precision": "43.62"
+  },
+  "intents": {
+    "single": 37,
+    "multi_project_compare": 3,
+    "multi_project": 2,
+    "ambiguous": 9,
+    "multi_aspect": 2
+  }
+}

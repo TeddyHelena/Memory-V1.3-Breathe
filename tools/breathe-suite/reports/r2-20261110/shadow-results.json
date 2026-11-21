@@ -1,0 +1,3168 @@
+[
+  {
+    "case_id": "A1-01",
+    "negative": false,
+    "question": "Alpha 的同步层用的什么锁？写锁超时多少？",
+    "intent": {
+      "query": "Alpha 的同步层用的什么锁？写锁超时多少？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的同步层用的什么锁？写锁超时多少？"
+      ],
+      "target_dimensions": [
+        "的同步层用的什么锁？写锁超时多少？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l01"
+    ],
+    "l1": [
+      "l01",
+      "l15",
+      "l24",
+      "l18",
+      "l02"
+    ],
+    "A": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 154,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 154
+    },
+    "C": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 154
+    }
+  },
+  {
+    "case_id": "A1-02",
+    "negative": false,
+    "question": "Alpha 的缓存 TTL 是多少？失效后去哪？",
+    "intent": {
+      "query": "Alpha 的缓存 TTL 是多少？失效后去哪？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的缓存 TTL 是多少？失效后去哪？"
+      ],
+      "target_dimensions": [
+        "的缓存 TTL 是多少？失效后去哪？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l02"
+    ],
+    "l1": [
+      "l02",
+      "l16",
+      "l19",
+      "l03",
+      "l11"
+    ],
+    "A": {
+      "main": [
+        "l02",
+        "l16",
+        "l19",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 127,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l02",
+        "l16",
+        "l19",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 127
+    },
+    "C": {
+      "main": [
+        "l02",
+        "l16",
+        "l19",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 127
+    }
+  },
+  {
+    "case_id": "A1-03",
+    "negative": false,
+    "question": "Alpha 的部署版本和灰度比例？",
+    "intent": {
+      "query": "Alpha 的部署版本和灰度比例？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的部署版本和灰度比例？"
+      ],
+      "target_dimensions": [
+        "的部署版本和灰度比例？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l03"
+    ],
+    "l1": [
+      "l03",
+      "l17",
+      "l20",
+      "l28",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l03",
+        "l17",
+        "l20",
+        "l28",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 148,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l03",
+        "l17",
+        "l20",
+        "l28",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 148
+    },
+    "C": {
+      "main": [
+        "l03",
+        "l17",
+        "l20",
+        "l28",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 148
+    }
+  },
+  {
+    "case_id": "A1-04",
+    "negative": false,
+    "question": "Beta 的同步层锁和重试上限？",
+    "intent": {
+      "query": "Beta 的同步层锁和重试上限？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的同步层锁和重试上限？"
+      ],
+      "target_dimensions": [
+        "的同步层锁和重试上限？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l04"
+    ],
+    "l1": [
+      "l04",
+      "l18",
+      "l15",
+      "l24",
+      "l23"
+    ],
+    "A": {
+      "main": [
+        "l04",
+        "l18",
+        "l15",
+        "l24",
+        "l23"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 151,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l04",
+        "l18",
+        "l15",
+        "l24",
+        "l23"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 151
+    },
+    "C": {
+      "main": [
+        "l04",
+        "l18",
+        "l15",
+        "l24",
+        "l23"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 151
+    }
+  },
+  {
+    "case_id": "A1-05",
+    "negative": false,
+    "question": "Beta 的缓存 TTL 和存储？",
+    "intent": {
+      "query": "Beta 的缓存 TTL 和存储？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的缓存 TTL 和存储？"
+      ],
+      "target_dimensions": [
+        "的缓存 TTL 和存储？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l05"
+    ],
+    "l1": [
+      "l05",
+      "l19",
+      "l16",
+      "l25",
+      "l06"
+    ],
+    "A": {
+      "main": [
+        "l05",
+        "l19",
+        "l16",
+        "l25",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 163,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l05",
+        "l19",
+        "l16",
+        "l25",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 163
+    },
+    "C": {
+      "main": [
+        "l05",
+        "l19",
+        "l16",
+        "l25",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 163
+    }
+  },
+  {
+    "case_id": "A1-06",
+    "negative": false,
+    "question": "Beta 的部署版本和灰度比例？",
+    "intent": {
+      "query": "Beta 的部署版本和灰度比例？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的部署版本和灰度比例？"
+      ],
+      "target_dimensions": [
+        "的部署版本和灰度比例？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l06"
+    ],
+    "l1": [
+      "l06",
+      "l20",
+      "l17",
+      "l04",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l06",
+        "l20",
+        "l17",
+        "l04",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 151,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l06",
+        "l20",
+        "l17",
+        "l04",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 151
+    },
+    "C": {
+      "main": [
+        "l06",
+        "l20",
+        "l17",
+        "l04",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 151
+    }
+  },
+  {
+    "case_id": "A1-07",
+    "negative": false,
+    "question": "Gamma 的向量维度、索引和 topK？",
+    "intent": {
+      "query": "Gamma 的向量维度、索引和 topK？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的向量维度、索引和 topK？"
+      ],
+      "target_dimensions": [
+        "的向量维度、索引和 topK？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l07"
+    ],
+    "l1": [
+      "l07",
+      "l21",
+      "l13",
+      "l27",
+      "l08"
+    ],
+    "A": {
+      "main": [
+        "l07",
+        "l21",
+        "l13"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 99,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l07",
+        "l21",
+        "l13"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 99
+    },
+    "C": {
+      "main": [
+        "l07",
+        "l21",
+        "l13"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 99
+    }
+  },
+  {
+    "case_id": "A1-08",
+    "negative": false,
+    "question": "Gamma 的 embedding 模型和查询改写状态？",
+    "intent": {
+      "query": "Gamma 的 embedding 模型和查询改写状态？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的 embedding 模型和查询改写状态？"
+      ],
+      "target_dimensions": [
+        "的 embedding 模型和查询改写状态？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l08"
+    ],
+    "l1": [
+      "l08",
+      "l22",
+      "l07",
+      "l21",
+      "l13"
+    ],
+    "A": {
+      "main": [
+        "l08",
+        "l22",
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 110,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l08",
+        "l22",
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 110
+    },
+    "C": {
+      "main": [
+        "l08",
+        "l22",
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 110
+    }
+  },
+  {
+    "case_id": "A1-09",
+    "negative": false,
+    "question": "Delta 的队列重试退避多少秒？",
+    "intent": {
+      "query": "Delta 的队列重试退避多少秒？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的队列重试退避多少秒？"
+      ],
+      "target_dimensions": [
+        "的队列重试退避多少秒？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l09"
+    ],
+    "l1": [
+      "l09",
+      "l23",
+      "l10",
+      "l24",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82
+    },
+    "C": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82
+    }
+  },
+  {
+    "case_id": "A1-10",
+    "negative": false,
+    "question": "Delta 的同步层是什么结构？",
+    "intent": {
+      "query": "Delta 的同步层是什么结构？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的同步层是什么结构？"
+      ],
+      "target_dimensions": [
+        "的同步层是什么结构？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l10"
+    ],
+    "l1": [
+      "l10",
+      "l24",
+      "l15",
+      "l18",
+      "l14"
+    ],
+    "A": {
+      "main": [
+        "l10",
+        "l24",
+        "l15",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 117,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l10",
+        "l24",
+        "l15",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 117
+    },
+    "C": {
+      "main": [
+        "l10",
+        "l24",
+        "l15",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 117
+    }
+  },
+  {
+    "case_id": "A2-01",
+    "negative": false,
+    "question": "Alpha 和 Beta 的同步层实现有什么不同？",
+    "intent": {
+      "query": "Alpha 和 Beta 的同步层实现有什么不同？",
+      "intent_type": "multi_project_compare",
+      "sub_intents": [
+        "Alpha 同步层",
+        "Beta 同步层"
+      ],
+      "target_dimensions": [
+        "同步层"
+      ],
+      "project_scope": [
+        "Alpha",
+        "Beta"
+      ],
+      "confidence": 0.88,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l15",
+      "l18"
+    ],
+    "l1": [
+      "l15",
+      "l18",
+      "l24",
+      "l19",
+      "l16"
+    ],
+    "A": {
+      "main": [
+        "l15",
+        "l18",
+        "l24",
+        "l19"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 129,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l15",
+        "l18",
+        "l24",
+        "l19"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 129
+    },
+    "C": {
+      "main": [
+        "l15",
+        "l18",
+        "l24",
+        "l19"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 129
+    }
+  },
+  {
+    "case_id": "A2-02",
+    "negative": false,
+    "question": "Alpha 和 Beta 的缓存 TTL 分别是多少？",
+    "intent": {
+      "query": "Alpha 和 Beta 的缓存 TTL 分别是多少？",
+      "intent_type": "multi_project_compare",
+      "sub_intents": [
+        "Alpha 缓存",
+        "Beta 缓存"
+      ],
+      "target_dimensions": [
+        "缓存"
+      ],
+      "project_scope": [
+        "Alpha",
+        "Beta"
+      ],
+      "confidence": 0.88,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l16",
+      "l19"
+    ],
+    "l1": [
+      "l19",
+      "l16",
+      "l25",
+      "l26",
+      "l17"
+    ],
+    "A": {
+      "main": [
+        "l19",
+        "l16",
+        "l25",
+        "l26"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 128,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l19",
+        "l16",
+        "l25",
+        "l26"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 128
+    },
+    "C": {
+      "main": [
+        "l19",
+        "l16",
+        "l25",
+        "l26"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 128
+    }
+  },
+  {
+    "case_id": "A2-03",
+    "negative": false,
+    "question": "Gamma 和 Delta 的部署/发布参数？",
+    "intent": {
+      "query": "Gamma 和 Delta 的部署/发布参数？",
+      "intent_type": "multi_project_compare",
+      "sub_intents": [
+        "Gamma 部署",
+        "Delta 部署"
+      ],
+      "target_dimensions": [
+        "部署"
+      ],
+      "project_scope": [
+        "Gamma",
+        "Delta"
+      ],
+      "confidence": 0.82,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l27",
+      "l28"
+    ],
+    "l1": [
+      "l28",
+      "l21",
+      "l17",
+      "l20",
+      "l22"
+    ],
+    "A": {
+      "main": [
+        "l28",
+        "l21",
+        "l17",
+        "l20"
+      ],
+      "coverage": 0.5,
+      "precision": 0.25,
+      "chars": 125,
+      "drops": {
+        "l27": "gate-in"
+      }
+    },
+    "B": {
+      "main": [
+        "l28",
+        "l21",
+        "l17",
+        "l20"
+      ],
+      "coverage": 0.5,
+      "precision": 0.25,
+      "chars": 125
+    },
+    "C": {
+      "main": [
+        "l28",
+        "l21",
+        "l17",
+        "l20",
+        "l27"
+      ],
+      "coverage": 1,
+      "precision": 0.4,
+      "chars": 148
+    }
+  },
+  {
+    "case_id": "A2-04",
+    "negative": false,
+    "question": "所有项目里“同步层”这个术语分别指什么？",
+    "intent": {
+      "query": "所有项目里“同步层”这个术语分别指什么？",
+      "intent_type": "multi_project",
+      "sub_intents": [
+        "所有项目里“同步层”这个术语分别指什么？"
+      ],
+      "target_dimensions": [
+        "所有项目里“同步层”这个术语分别指什么？"
+      ],
+      "project_scope": "all",
+      "confidence": 0.8,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l15",
+      "l18",
+      "l24"
+    ],
+    "l1": [
+      "l15",
+      "l24",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l15"
+      ],
+      "coverage": 0.3333333333333333,
+      "precision": 1,
+      "chars": 33,
+      "drops": {
+        "l18": "gate-in",
+        "l24": "gate-in"
+      }
+    },
+    "B": {
+      "main": [
+        "l15",
+        "l18",
+        "l24"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 91
+    },
+    "C": {
+      "main": [
+        "l15",
+        "l24",
+        "l18"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 91
+    }
+  },
+  {
+    "case_id": "A2-05",
+    "negative": false,
+    "question": "Alpha 的审计日志和部署版本？",
+    "intent": {
+      "query": "Alpha 的审计日志和部署版本？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的审计日志和部署版本？"
+      ],
+      "target_dimensions": [
+        "的审计日志和部署版本？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l11",
+      "l03"
+    ],
+    "l1": [
+      "l11",
+      "l25",
+      "l03",
+      "l17",
+      "l20"
+    ],
+    "A": {
+      "main": [
+        "l11",
+        "l25",
+        "l03",
+        "l17",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 0.4,
+      "chars": 143,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l11",
+        "l25",
+        "l03",
+        "l17",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 0.4,
+      "chars": 143
+    },
+    "C": {
+      "main": [
+        "l11",
+        "l25",
+        "l03",
+        "l17",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 0.4,
+      "chars": 143
+    }
+  },
+  {
+    "case_id": "A2-06",
+    "negative": false,
+    "question": "Beta 的对账批处理和部署版本？",
+    "intent": {
+      "query": "Beta 的对账批处理和部署版本？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的对账批处理和部署版本？"
+      ],
+      "target_dimensions": [
+        "的对账批处理和部署版本？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l12",
+      "l06"
+    ],
+    "l1": [
+      "l12",
+      "l26",
+      "l06",
+      "l20",
+      "l17"
+    ],
+    "A": {
+      "main": [
+        "l12",
+        "l26",
+        "l06",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 122,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l12",
+        "l26",
+        "l06",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 122
+    },
+    "C": {
+      "main": [
+        "l12",
+        "l26",
+        "l06",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 122
+    }
+  },
+  {
+    "case_id": "A3-01",
+    "negative": false,
+    "question": "Alpha 的同步层 读写锁 单写者",
+    "intent": {
+      "query": "Alpha 的同步层 读写锁 单写者",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的同步层 读写锁 单写者"
+      ],
+      "target_dimensions": [
+        "的同步层 读写锁 单写者"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l01"
+    ],
+    "l1": [
+      "l01",
+      "l15",
+      "l24",
+      "l18",
+      "l02"
+    ],
+    "A": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 154,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 154
+    },
+    "C": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 154
+    }
+  },
+  {
+    "case_id": "A3-02",
+    "negative": false,
+    "question": "Gamma 的向量检索 维度 索引",
+    "intent": {
+      "query": "Gamma 的向量检索 维度 索引",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的向量检索 维度 索引"
+      ],
+      "target_dimensions": [
+        "的向量检索 维度 索引"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l07"
+    ],
+    "l1": [
+      "l07",
+      "l21",
+      "l08",
+      "l22",
+      "l13"
+    ],
+    "A": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112
+    },
+    "C": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112
+    }
+  },
+  {
+    "case_id": "A3-03",
+    "negative": false,
+    "question": "Delta 的任务队列 重试 退避",
+    "intent": {
+      "query": "Delta 的任务队列 重试 退避",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的任务队列 重试 退避"
+      ],
+      "target_dimensions": [
+        "的任务队列 重试 退避"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l09"
+    ],
+    "l1": [
+      "l09",
+      "l23",
+      "l10",
+      "l24",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82
+    },
+    "C": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82
+    }
+  },
+  {
+    "case_id": "A3-04",
+    "negative": false,
+    "question": "那个读写锁加单写者的项目叫什么？",
+    "intent": {
+      "query": "那个读写锁加单写者的项目叫什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个读写锁加单写者的项目叫什么？"
+      ],
+      "target_dimensions": [
+        "那个读写锁加单写者的项目叫什么？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [
+      "l01"
+    ],
+    "l1": [
+      "l01",
+      "l15",
+      "l24"
+    ],
+    "A": {
+      "main": [
+        "l01"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 33,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l01"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 33
+    },
+    "C": {
+      "main": [
+        "l01"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 33
+    }
+  },
+  {
+    "case_id": "A3-05",
+    "negative": false,
+    "question": "那个向量维度 1024、HNSW 的项目？",
+    "intent": {
+      "query": "那个向量维度 1024、HNSW 的项目？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个向量维度 1024、HNSW 的项目？"
+      ],
+      "target_dimensions": [
+        "那个向量维度 1024、HNSW 的项目？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [
+      "l07"
+    ],
+    "l1": [
+      "l07",
+      "l21"
+    ],
+    "A": {
+      "main": [
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 38,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 38
+    },
+    "C": {
+      "main": [
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 38
+    }
+  },
+  {
+    "case_id": "A3-06",
+    "negative": false,
+    "question": "那个先切 1% 流量观察半小时的发布？",
+    "intent": {
+      "query": "那个先切 1% 流量观察半小时的发布？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个先切 1% 流量观察半小时的发布？"
+      ],
+      "target_dimensions": [
+        "那个先切 1% 流量观察半小时的发布？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [
+      "l14"
+    ],
+    "l1": [
+      "l14",
+      "l28"
+    ],
+    "A": {
+      "main": [
+        "l14"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 29,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l14"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 29
+    },
+    "C": {
+      "main": [
+        "l14"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 29
+    }
+  },
+  {
+    "case_id": "A3-07",
+    "negative": false,
+    "question": "上次说的那个锁，是哪个项目？",
+    "intent": {
+      "query": "上次说的那个锁，是哪个项目？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "上次说的那个锁，是哪个项目？"
+      ],
+      "target_dimensions": [
+        "上次说的那个锁，是哪个项目？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [
+      "l01"
+    ],
+    "l1": [],
+    "A": {
+      "main": [],
+      "coverage": 0,
+      "precision": null,
+      "chars": 0,
+      "drops": {
+        "l01": "not-recalled"
+      }
+    },
+    "B": {
+      "main": [],
+      "coverage": 0,
+      "precision": null,
+      "chars": 0
+    },
+    "C": {
+      "main": [],
+      "coverage": 0,
+      "precision": null,
+      "chars": 0
+    }
+  },
+  {
+    "case_id": "A3-08",
+    "negative": false,
+    "question": "之前那个 embedding 模型是什么？",
+    "intent": {
+      "query": "之前那个 embedding 模型是什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "之前那个 embedding 模型是什么？"
+      ],
+      "target_dimensions": [
+        "之前那个 embedding 模型是什么？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [
+      "l08"
+    ],
+    "l1": [
+      "l08",
+      "l22"
+    ],
+    "A": {
+      "main": [
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 36,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 36
+    },
+    "C": {
+      "main": [
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 36
+    }
+  },
+  {
+    "case_id": "A3-09",
+    "negative": false,
+    "question": "那个每天 02:30 跑的批处理？",
+    "intent": {
+      "query": "那个每天 02:30 跑的批处理？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个每天 02:30 跑的批处理？"
+      ],
+      "target_dimensions": [
+        "那个每天 02:30 跑的批处理？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [
+      "l12"
+    ],
+    "l1": [
+      "l12",
+      "l26",
+      "l28",
+      "l23"
+    ],
+    "A": {
+      "main": [
+        "l12",
+        "l26"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 64,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l12",
+        "l26"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 64
+    },
+    "C": {
+      "main": [
+        "l12",
+        "l26"
+      ],
+      "coverage": 1,
+      "precision": 0.5,
+      "chars": 64
+    }
+  },
+  {
+    "case_id": "A3-10",
+    "negative": false,
+    "question": "缓存和锁分别在哪些项目里出现过？",
+    "intent": {
+      "query": "缓存和锁分别在哪些项目里出现过？",
+      "intent_type": "multi_aspect",
+      "sub_intents": [
+        "缓存",
+        "锁"
+      ],
+      "target_dimensions": [
+        "缓存",
+        "锁"
+      ],
+      "project_scope": "all",
+      "confidence": 0.86,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l15",
+      "l16",
+      "l18",
+      "l19",
+      "l24"
+    ],
+    "l1": [
+      "l19",
+      "l16"
+    ],
+    "A": {
+      "main": [
+        "l19"
+      ],
+      "coverage": 0.2,
+      "precision": 1,
+      "chars": 38,
+      "drops": {
+        "l15": "gate",
+        "l16": "gate-in",
+        "l18": "gate",
+        "l24": "gate"
+      }
+    },
+    "B": {
+      "main": [
+        "l19",
+        "l16"
+      ],
+      "coverage": 0.4,
+      "precision": 1,
+      "chars": 68
+    },
+    "C": {
+      "main": [
+        "l19",
+        "l16"
+      ],
+      "coverage": 0.4,
+      "precision": 1,
+      "chars": 68
+    }
+  },
+  {
+    "case_id": "A3-11",
+    "negative": false,
+    "question": "哪些项目有灰度发布？",
+    "intent": {
+      "query": "哪些项目有灰度发布？",
+      "intent_type": "multi_project",
+      "sub_intents": [
+        "灰度"
+      ],
+      "target_dimensions": [
+        "灰度"
+      ],
+      "project_scope": "all",
+      "confidence": 0.8,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l17",
+      "l20",
+      "l28"
+    ],
+    "l1": [
+      "l28",
+      "l17",
+      "l20"
+    ],
+    "A": {
+      "main": [
+        "l28"
+      ],
+      "coverage": 0.3333333333333333,
+      "precision": 1,
+      "chars": 29,
+      "drops": {
+        "l17": "gate-in",
+        "l20": "gate-in"
+      }
+    },
+    "B": {
+      "main": [
+        "l28",
+        "l17",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 87
+    },
+    "C": {
+      "main": [
+        "l28",
+        "l17",
+        "l20"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 87
+    }
+  },
+  {
+    "case_id": "A3-12",
+    "negative": false,
+    "question": "审计和索引重建分别属于哪个项目？",
+    "intent": {
+      "query": "审计和索引重建分别属于哪个项目？",
+      "intent_type": "multi_aspect",
+      "sub_intents": [
+        "审计",
+        "索引重建"
+      ],
+      "target_dimensions": [
+        "审计",
+        "索引重建"
+      ],
+      "project_scope": [],
+      "confidence": 0.86,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l25",
+      "l27"
+    ],
+    "l1": [
+      "l27",
+      "l25",
+      "l21"
+    ],
+    "A": {
+      "main": [
+        "l27"
+      ],
+      "coverage": 0.5,
+      "precision": 1,
+      "chars": 23,
+      "drops": {
+        "l25": "gate-in"
+      }
+    },
+    "B": {
+      "main": [
+        "l27",
+        "l25"
+      ],
+      "coverage": 1,
+      "precision": 1,
+      "chars": 51
+    },
+    "C": {
+      "main": [
+        "l27"
+      ],
+      "coverage": 0.5,
+      "precision": 1,
+      "chars": 23
+    }
+  },
+  {
+    "case_id": "A3-13",
+    "negative": true,
+    "question": "那个不应该让 Agent 自己决定的机制是什么？",
+    "intent": {
+      "query": "那个不应该让 Agent 自己决定的机制是什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个不应该让 Agent 自己决定的机制是什么？"
+      ],
+      "target_dimensions": [
+        "那个不应该让 Agent 自己决定的机制是什么？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [],
+    "l1": [],
+    "A": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0,
+      "drops": {}
+    },
+    "B": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0
+    },
+    "C": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0
+    }
+  },
+  {
+    "case_id": "A3-14",
+    "negative": true,
+    "question": "上次我们讨论的那个遗忘问题？",
+    "intent": {
+      "query": "上次我们讨论的那个遗忘问题？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "上次我们讨论的那个遗忘问题？"
+      ],
+      "target_dimensions": [
+        "上次我们讨论的那个遗忘问题？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [],
+    "l1": [],
+    "A": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0,
+      "drops": {}
+    },
+    "B": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0
+    },
+    "C": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0
+    }
+  },
+  {
+    "case_id": "A3-15",
+    "negative": true,
+    "question": "之前被否决的云端方案是什么？",
+    "intent": {
+      "query": "之前被否决的云端方案是什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "之前被否决的云端方案是什么？"
+      ],
+      "target_dimensions": [
+        "之前被否决的云端方案是什么？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference"
+    },
+    "targets": [],
+    "l1": [],
+    "A": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0,
+      "drops": {}
+    },
+    "B": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0
+    },
+    "C": {
+      "main": [],
+      "coverage": null,
+      "precision": null,
+      "chars": 0
+    }
+  },
+  {
+    "case_id": "A4-01",
+    "negative": false,
+    "question": "Alpha 部署版本号是多少/是什么？",
+    "intent": {
+      "query": "Alpha 部署版本号是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 部署版本号是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "部署版本号是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l03"
+    ],
+    "l1": [
+      "l03",
+      "l17",
+      "l20",
+      "l18",
+      "l02"
+    ],
+    "A": {
+      "main": [
+        "l03",
+        "l17",
+        "l20",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 149,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l03",
+        "l17",
+        "l20",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 149
+    },
+    "C": {
+      "main": [
+        "l03",
+        "l17",
+        "l20",
+        "l18",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.2,
+      "chars": 149
+    }
+  },
+  {
+    "case_id": "A4-02",
+    "negative": false,
+    "question": "Alpha 写锁超时是多少/是什么？",
+    "intent": {
+      "query": "Alpha 写锁超时是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 写锁超时是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "写锁超时是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l01"
+    ],
+    "l1": [
+      "l01",
+      "l15",
+      "l24",
+      "l02",
+      "l03"
+    ],
+    "A": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 122,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 122
+    },
+    "C": {
+      "main": [
+        "l01",
+        "l15",
+        "l24",
+        "l02"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 122
+    }
+  },
+  {
+    "case_id": "A4-03",
+    "negative": false,
+    "question": "Alpha 缓存 TTL是多少/是什么？",
+    "intent": {
+      "query": "Alpha 缓存 TTL是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 缓存 TTL是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "缓存 TTL是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l02"
+    ],
+    "l1": [
+      "l02",
+      "l16",
+      "l19",
+      "l03",
+      "l11"
+    ],
+    "A": {
+      "main": [
+        "l02",
+        "l16",
+        "l19",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 127,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l02",
+        "l16",
+        "l19",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 127
+    },
+    "C": {
+      "main": [
+        "l02",
+        "l16",
+        "l19",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 127
+    }
+  },
+  {
+    "case_id": "A4-04",
+    "negative": false,
+    "question": "Alpha 审计日志保留是多少/是什么？",
+    "intent": {
+      "query": "Alpha 审计日志保留是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 审计日志保留是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "审计日志保留是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l11"
+    ],
+    "l1": [
+      "l11",
+      "l25",
+      "l02",
+      "l03",
+      "l01"
+    ],
+    "A": {
+      "main": [
+        "l11",
+        "l25",
+        "l02",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 115,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l11",
+        "l25",
+        "l02",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 115
+    },
+    "C": {
+      "main": [
+        "l11",
+        "l25",
+        "l02",
+        "l03"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 115
+    }
+  },
+  {
+    "case_id": "A4-05",
+    "negative": false,
+    "question": "Beta 冲突重试上限是多少/是什么？",
+    "intent": {
+      "query": "Beta 冲突重试上限是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 冲突重试上限是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "冲突重试上限是多少/是什么？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l04"
+    ],
+    "l1": [
+      "l04",
+      "l18",
+      "l23",
+      "l05",
+      "l06"
+    ],
+    "A": {
+      "main": [
+        "l04",
+        "l18",
+        "l23",
+        "l05"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 130,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l04",
+        "l18",
+        "l23",
+        "l05"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 130
+    },
+    "C": {
+      "main": [
+        "l04",
+        "l18",
+        "l23",
+        "l05"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 130
+    }
+  },
+  {
+    "case_id": "A4-06",
+    "negative": false,
+    "question": "Beta 缓存 TTL是多少/是什么？",
+    "intent": {
+      "query": "Beta 缓存 TTL是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 缓存 TTL是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "缓存 TTL是多少/是什么？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l05"
+    ],
+    "l1": [
+      "l05",
+      "l19",
+      "l16",
+      "l06",
+      "l12"
+    ],
+    "A": {
+      "main": [
+        "l05",
+        "l19",
+        "l16",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 135,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l05",
+        "l19",
+        "l16",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 135
+    },
+    "C": {
+      "main": [
+        "l05",
+        "l19",
+        "l16",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 135
+    }
+  },
+  {
+    "case_id": "A4-07",
+    "negative": false,
+    "question": "Beta 对账批处理时间是多少/是什么？",
+    "intent": {
+      "query": "Beta 对账批处理时间是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 对账批处理时间是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "对账批处理时间是多少/是什么？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l12"
+    ],
+    "l1": [
+      "l12",
+      "l26",
+      "l05",
+      "l06",
+      "l04"
+    ],
+    "A": {
+      "main": [
+        "l12",
+        "l26",
+        "l05",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 131,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l12",
+        "l26",
+        "l05",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 131
+    },
+    "C": {
+      "main": [
+        "l12",
+        "l26",
+        "l05",
+        "l06"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 131
+    }
+  },
+  {
+    "case_id": "A4-08",
+    "negative": false,
+    "question": "Gamma 向量维度是多少/是什么？",
+    "intent": {
+      "query": "Gamma 向量维度是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 向量维度是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "向量维度是多少/是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l07"
+    ],
+    "l1": [
+      "l07",
+      "l21",
+      "l08",
+      "l13",
+      "l22"
+    ],
+    "A": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112
+    },
+    "C": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112
+    }
+  },
+  {
+    "case_id": "A4-09",
+    "negative": false,
+    "question": "Gamma topK是多少/是什么？",
+    "intent": {
+      "query": "Gamma topK是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma topK是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "topK是多少/是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l07"
+    ],
+    "l1": [
+      "l07",
+      "l21",
+      "l08",
+      "l13",
+      "l22"
+    ],
+    "A": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112
+    },
+    "C": {
+      "main": [
+        "l07",
+        "l21",
+        "l08"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 112
+    }
+  },
+  {
+    "case_id": "A4-10",
+    "negative": false,
+    "question": "Gamma 索引重建耗时是多少/是什么？",
+    "intent": {
+      "query": "Gamma 索引重建耗时是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 索引重建耗时是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "索引重建耗时是多少/是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l13"
+    ],
+    "l1": [
+      "l13",
+      "l27",
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "A": {
+      "main": [
+        "l13",
+        "l27",
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 84,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l13",
+        "l27",
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 84
+    },
+    "C": {
+      "main": [
+        "l13",
+        "l27",
+        "l07"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 84
+    }
+  },
+  {
+    "case_id": "A4-11",
+    "negative": false,
+    "question": "Delta 队列退避是多少/是什么？",
+    "intent": {
+      "query": "Delta 队列退避是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 队列退避是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "队列退避是多少/是什么？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l09"
+    ],
+    "l1": [
+      "l09",
+      "l23",
+      "l10",
+      "l24",
+      "l14"
+    ],
+    "A": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82
+    },
+    "C": {
+      "main": [
+        "l09",
+        "l23",
+        "l10"
+      ],
+      "coverage": 1,
+      "precision": 0.3333333333333333,
+      "chars": 82
+    }
+  },
+  {
+    "case_id": "A4-12",
+    "negative": false,
+    "question": "Delta 灰度观察时长是多少/是什么？",
+    "intent": {
+      "query": "Delta 灰度观察时长是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 灰度观察时长是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "灰度观察时长是多少/是什么？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [
+      "l14"
+    ],
+    "l1": [
+      "l14",
+      "l28",
+      "l09",
+      "l17",
+      "l10"
+    ],
+    "A": {
+      "main": [
+        "l14",
+        "l28",
+        "l09",
+        "l17"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 115,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l14",
+        "l28",
+        "l09",
+        "l17"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 115
+    },
+    "C": {
+      "main": [
+        "l14",
+        "l28",
+        "l09",
+        "l17"
+      ],
+      "coverage": 1,
+      "precision": 0.25,
+      "chars": 115
+    }
+  },
+  {
+    "case_id": "A4-N01",
+    "negative": true,
+    "question": "Alpha 使用的是什么消息队列？",
+    "intent": {
+      "query": "Alpha 使用的是什么消息队列？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 使用的是什么消息队列？"
+      ],
+      "target_dimensions": [
+        "使用的是什么消息队列？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l23",
+      "l24",
+      "l15",
+      "l16",
+      "l25"
+    ],
+    "A": {
+      "main": [
+        "l23",
+        "l24",
+        "l15",
+        "l16"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 117,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l23",
+        "l24",
+        "l15",
+        "l16"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 117
+    },
+    "C": {
+      "main": [
+        "l23",
+        "l24",
+        "l15",
+        "l16"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 117
+    }
+  },
+  {
+    "case_id": "A4-N02",
+    "negative": true,
+    "question": "Beta 的向量维度是多少？",
+    "intent": {
+      "query": "Beta 的向量维度是多少？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的向量维度是多少？"
+      ],
+      "target_dimensions": [
+        "的向量维度是多少？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l21",
+      "l19",
+      "l26",
+      "l20",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l21",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 76,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l21",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 76
+    },
+    "C": {
+      "main": [
+        "l21",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 76
+    }
+  },
+  {
+    "case_id": "A4-N03",
+    "negative": true,
+    "question": "Gamma 的部署版本是 v3.2.1 吗？",
+    "intent": {
+      "query": "Gamma 的部署版本是 v3.2.1 吗？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的部署版本是 v3.2.1 吗？"
+      ],
+      "target_dimensions": [
+        "的部署版本是 v3.2.1 吗？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l17",
+      "l20",
+      "l28",
+      "l22",
+      "l27"
+    ],
+    "A": {
+      "main": [
+        "l17",
+        "l20",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 87,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l17",
+        "l20",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 87
+    },
+    "C": {
+      "main": [
+        "l17",
+        "l20",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 87
+    }
+  },
+  {
+    "case_id": "A4-N04",
+    "negative": true,
+    "question": "Delta 的缓存 TTL 是多少？",
+    "intent": {
+      "query": "Delta 的缓存 TTL 是多少？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的缓存 TTL 是多少？"
+      ],
+      "target_dimensions": [
+        "的缓存 TTL 是多少？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l19",
+      "l16",
+      "l28",
+      "l23",
+      "l24"
+    ],
+    "A": {
+      "main": [
+        "l19",
+        "l16"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 68,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l19",
+        "l16"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 68
+    },
+    "C": {
+      "main": [
+        "l19",
+        "l16"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 68
+    }
+  },
+  {
+    "case_id": "A4-N05",
+    "negative": true,
+    "question": "Alpha 的 Kubernetes 集群有几个节点？",
+    "intent": {
+      "query": "Alpha 的 Kubernetes 集群有几个节点？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的 Kubernetes 集群有几个节点？"
+      ],
+      "target_dimensions": [
+        "的 Kubernetes 集群有几个节点？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l16",
+      "l25",
+      "l17",
+      "l15"
+    ],
+    "A": {
+      "main": [
+        "l16",
+        "l25"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 58,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l16",
+        "l25"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 58
+    },
+    "C": {
+      "main": [
+        "l16",
+        "l25"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 58
+    }
+  },
+  {
+    "case_id": "A4-N06",
+    "negative": true,
+    "question": "Beta 的审计日志保留多少天？",
+    "intent": {
+      "query": "Beta 的审计日志保留多少天？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的审计日志保留多少天？"
+      ],
+      "target_dimensions": [
+        "的审计日志保留多少天？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l25",
+      "l19",
+      "l26",
+      "l20",
+      "l18"
+    ],
+    "A": {
+      "main": [
+        "l25",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 66,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l25",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 66
+    },
+    "C": {
+      "main": [
+        "l25",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 66
+    }
+  },
+  {
+    "case_id": "A4-N07",
+    "negative": true,
+    "question": "Gamma 使用的消息队列是什么？",
+    "intent": {
+      "query": "Gamma 使用的消息队列是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 使用的消息队列是什么？"
+      ],
+      "target_dimensions": [
+        "使用的消息队列是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l23",
+      "l24",
+      "l22",
+      "l27",
+      "l21"
+    ],
+    "A": {
+      "main": [
+        "l23",
+        "l24",
+        "l22",
+        "l27"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 113,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l23",
+        "l24",
+        "l22",
+        "l27"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 113
+    },
+    "C": {
+      "main": [
+        "l23",
+        "l24",
+        "l22",
+        "l27"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 113
+    }
+  },
+  {
+    "case_id": "A4-N08",
+    "negative": true,
+    "question": "Delta 的 embedding 模型是什么？",
+    "intent": {
+      "query": "Delta 的 embedding 模型是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的 embedding 模型是什么？"
+      ],
+      "target_dimensions": [
+        "的 embedding 模型是什么？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l22",
+      "l28",
+      "l23",
+      "l24"
+    ],
+    "A": {
+      "main": [
+        "l22",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 65,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l22",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 65
+    },
+    "C": {
+      "main": [
+        "l22",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 65
+    }
+  },
+  {
+    "case_id": "A4-N09",
+    "negative": true,
+    "question": "Alpha 的灰度比例是 20% 吗？",
+    "intent": {
+      "query": "Alpha 的灰度比例是 20% 吗？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的灰度比例是 20% 吗？"
+      ],
+      "target_dimensions": [
+        "的灰度比例是 20% 吗？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l20",
+      "l17",
+      "l28",
+      "l16",
+      "l25"
+    ],
+    "A": {
+      "main": [
+        "l20",
+        "l17",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 87,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l20",
+        "l17",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 87
+    },
+    "C": {
+      "main": [
+        "l20",
+        "l17",
+        "l28"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 87
+    }
+  },
+  {
+    "case_id": "A4-N10",
+    "negative": true,
+    "question": "Beta 的写锁超时是 250ms 吗？",
+    "intent": {
+      "query": "Beta 的写锁超时是 250ms 吗？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的写锁超时是 250ms 吗？"
+      ],
+      "target_dimensions": [
+        "的写锁超时是 250ms 吗？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null
+    },
+    "targets": [],
+    "l1": [
+      "l15",
+      "l24",
+      "l19",
+      "l26",
+      "l20"
+    ],
+    "A": {
+      "main": [
+        "l15",
+        "l24",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 97,
+      "drops": {}
+    },
+    "B": {
+      "main": [
+        "l15",
+        "l24",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 97
+    },
+    "C": {
+      "main": [
+        "l15",
+        "l24",
+        "l19"
+      ],
+      "coverage": null,
+      "precision": 0,
+      "chars": 97
+    }
+  }
+]

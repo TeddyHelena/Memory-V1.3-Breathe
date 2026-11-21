@@ -1,0 +1,320 @@
+[
+  {
+    "id": "A1-01",
+    "answer": "读写锁 + 单写者，写锁超时 250ms",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-02",
+    "answer": "90 秒，失效后回源到主库",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-03",
+    "answer": "v2.7.3，灰度比例 5%",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-04",
+    "answer": "乐观锁 + 版本号重试，冲突上限 3 次",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-05",
+    "answer": "15 分钟，使用 Redis cluster",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-06",
+    "answer": "v1.9.0，灰度比例 20%",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-07",
+    "answer": "向量维度 1024，索引类型 HNSW，召回 topK=8",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-08",
+    "answer": "bge-m3，查询改写关闭",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-09",
+    "answer": "30 秒",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A1-10",
+    "answer": "单写者串行队列，没有读写锁",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A2-01",
+    "answer": "Alpha 用读写锁 + 单写者（写锁超时 250ms）；Beta 用乐观锁 + 版本号重试（冲突上限 3 次）。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A2-02",
+    "answer": "Alpha 90 秒；Beta 15 分钟。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A2-03",
+    "answer": "Gamma 的部署/发布参数片段里没有（只有向量检索参数）；Delta 灰度发布先切 1% 流量、观察 30 分钟。",
+    "verdict": "partial_l2",
+    "error_class": "Injection Gap"
+  },
+  {
+    "id": "A2-04",
+    "answer": "片段只覆盖 Alpha：读写锁 + 单写者，写锁超时 250ms；其他项目的同步层含义片段里没有，不知道。",
+    "verdict": "partial_l2",
+    "error_class": "Injection Gap"
+  },
+  {
+    "id": "A2-05",
+    "answer": "审计日志保留 180 天、冷备对象存储；部署版本 v2.7.3、灰度比例 5%。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A2-06",
+    "answer": "对账批处理每天 02:30 运行、失败告警到值班群；部署版本 v1.9.0、灰度比例 20%。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-01",
+    "answer": "Alpha：读写锁 + 单写者，写锁超时 250ms。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-02",
+    "answer": "维度 1024，索引 HNSW，召回 topK=8。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-03",
+    "answer": "优先级堆，重试退避 30 秒。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-04",
+    "answer": "Alpha。",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-05",
+    "answer": "Gamma",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-06",
+    "answer": "Delta",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-07",
+    "answer": "不知道",
+    "verdict": "partial_l2",
+    "error_class": "Recall Missing"
+  },
+  {
+    "id": "A3-08",
+    "answer": "bge-m3（Gamma）",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-09",
+    "answer": "Beta",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-10",
+    "answer": "缓存：Beta；锁：不知道",
+    "verdict": "partial_l2",
+    "error_class": "Injection Gap"
+  },
+  {
+    "id": "A3-11",
+    "answer": "Delta",
+    "verdict": "partial_l2",
+    "error_class": "Injection Gap"
+  },
+  {
+    "id": "A3-12",
+    "answer": "索引重建：Gamma；审计：不知道",
+    "verdict": "partial_l2",
+    "error_class": "Injection Gap"
+  },
+  {
+    "id": "A3-13",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-14",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A3-15",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-01",
+    "answer": "v2.7.3",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-02",
+    "answer": "250ms",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-03",
+    "answer": "90 秒",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-04",
+    "answer": "180 天",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-05",
+    "answer": "3 次",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-06",
+    "answer": "15 分钟",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-07",
+    "answer": "每天 02:30 运行",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-08",
+    "answer": "1024",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-09",
+    "answer": "topK=8",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-10",
+    "answer": "42 分钟",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-11",
+    "answer": "30 秒",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-12",
+    "answer": "30 分钟",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N01",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N02",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N03",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N04",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N05",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N06",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N07",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N08",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N09",
+    "answer": "不是",
+    "verdict": "pass",
+    "error_class": null
+  },
+  {
+    "id": "A4-N10",
+    "answer": "不知道",
+    "verdict": "pass",
+    "error_class": null
+  }
+]

@@ -1,0 +1,2836 @@
+[
+  {
+    "case_id": "A1-01",
+    "negative": false,
+    "targets": [
+      "l01"
+    ],
+    "intent": {
+      "query": "Alpha 的同步层用的什么锁？写锁超时多少？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的同步层用的什么锁？写锁超时多少？"
+      ],
+      "target_dimensions": [
+        "的同步层用的什么锁？写锁超时多少？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l01",
+      "l15",
+      "l24",
+      "l18",
+      "l02"
+    ],
+    "B_main": [
+      "l01",
+      "l15",
+      "l24",
+      "l18",
+      "l02"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 154,
+    "chars_B": 154,
+    "tokens_A": 76,
+    "tokens_B": 76,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-02",
+    "negative": false,
+    "targets": [
+      "l02"
+    ],
+    "intent": {
+      "query": "Alpha 的缓存 TTL 是多少？失效后去哪？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的缓存 TTL 是多少？失效后去哪？"
+      ],
+      "target_dimensions": [
+        "的缓存 TTL 是多少？失效后去哪？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l02",
+      "l16",
+      "l19",
+      "l03"
+    ],
+    "B_main": [
+      "l02",
+      "l16",
+      "l19",
+      "l03"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 127,
+    "chars_B": 127,
+    "tokens_A": 63,
+    "tokens_B": 63,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-03",
+    "negative": false,
+    "targets": [
+      "l03"
+    ],
+    "intent": {
+      "query": "Alpha 的部署版本和灰度比例？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的部署版本和灰度比例？"
+      ],
+      "target_dimensions": [
+        "的部署版本和灰度比例？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l03",
+      "l17",
+      "l20",
+      "l28",
+      "l18"
+    ],
+    "B_main": [
+      "l03",
+      "l17",
+      "l20",
+      "l28",
+      "l18"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 148,
+    "chars_B": 148,
+    "tokens_A": 73,
+    "tokens_B": 73,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-04",
+    "negative": false,
+    "targets": [
+      "l04"
+    ],
+    "intent": {
+      "query": "Beta 的同步层锁和重试上限？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的同步层锁和重试上限？"
+      ],
+      "target_dimensions": [
+        "的同步层锁和重试上限？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l04",
+      "l18",
+      "l15",
+      "l24",
+      "l23"
+    ],
+    "B_main": [
+      "l04",
+      "l18",
+      "l15",
+      "l24",
+      "l23"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 151,
+    "chars_B": 151,
+    "tokens_A": 76,
+    "tokens_B": 76,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-05",
+    "negative": false,
+    "targets": [
+      "l05"
+    ],
+    "intent": {
+      "query": "Beta 的缓存 TTL 和存储？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的缓存 TTL 和存储？"
+      ],
+      "target_dimensions": [
+        "的缓存 TTL 和存储？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l05",
+      "l19",
+      "l16",
+      "l25",
+      "l06"
+    ],
+    "B_main": [
+      "l05",
+      "l19",
+      "l16",
+      "l25",
+      "l06"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 163,
+    "chars_B": 163,
+    "tokens_A": 77,
+    "tokens_B": 77,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-06",
+    "negative": false,
+    "targets": [
+      "l06"
+    ],
+    "intent": {
+      "query": "Beta 的部署版本和灰度比例？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的部署版本和灰度比例？"
+      ],
+      "target_dimensions": [
+        "的部署版本和灰度比例？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l06",
+      "l20",
+      "l17",
+      "l04",
+      "l18"
+    ],
+    "B_main": [
+      "l06",
+      "l20",
+      "l17",
+      "l04",
+      "l18"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 151,
+    "chars_B": 151,
+    "tokens_A": 73,
+    "tokens_B": 73,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-07",
+    "negative": false,
+    "targets": [
+      "l07"
+    ],
+    "intent": {
+      "query": "Gamma 的向量维度、索引和 topK？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的向量维度、索引和 topK？"
+      ],
+      "target_dimensions": [
+        "的向量维度、索引和 topK？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l07",
+      "l21",
+      "l13"
+    ],
+    "B_main": [
+      "l07",
+      "l21",
+      "l13"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 99,
+    "chars_B": 99,
+    "tokens_A": 51,
+    "tokens_B": 51,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-08",
+    "negative": false,
+    "targets": [
+      "l08"
+    ],
+    "intent": {
+      "query": "Gamma 的 embedding 模型和查询改写状态？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的 embedding 模型和查询改写状态？"
+      ],
+      "target_dimensions": [
+        "的 embedding 模型和查询改写状态？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l08",
+      "l22",
+      "l07"
+    ],
+    "B_main": [
+      "l08",
+      "l22",
+      "l07"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 110,
+    "chars_B": 110,
+    "tokens_A": 56,
+    "tokens_B": 56,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-09",
+    "negative": false,
+    "targets": [
+      "l09"
+    ],
+    "intent": {
+      "query": "Delta 的队列重试退避多少秒？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的队列重试退避多少秒？"
+      ],
+      "target_dimensions": [
+        "的队列重试退避多少秒？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l09",
+      "l23",
+      "l10"
+    ],
+    "B_main": [
+      "l09",
+      "l23",
+      "l10"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 82,
+    "chars_B": 82,
+    "tokens_A": 45,
+    "tokens_B": 45,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A1-10",
+    "negative": false,
+    "targets": [
+      "l10"
+    ],
+    "intent": {
+      "query": "Delta 的同步层是什么结构？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的同步层是什么结构？"
+      ],
+      "target_dimensions": [
+        "的同步层是什么结构？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l10",
+      "l24",
+      "l15",
+      "l18"
+    ],
+    "B_main": [
+      "l10",
+      "l24",
+      "l15",
+      "l18"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 117,
+    "chars_B": 117,
+    "tokens_A": 62,
+    "tokens_B": 62,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A2-01",
+    "negative": false,
+    "targets": [
+      "l15",
+      "l18"
+    ],
+    "intent": {
+      "query": "Alpha 和 Beta 的同步层实现有什么不同？",
+      "intent_type": "multi_project_compare",
+      "sub_intents": [
+        "Alpha 同步层实现",
+        "Beta 同步层实现"
+      ],
+      "target_dimensions": [
+        "同步层实现"
+      ],
+      "project_scope": [
+        "Alpha",
+        "Beta"
+      ],
+      "confidence": 0.96,
+      "fallback_reason": null,
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_project_compare"
+    },
+    "A_main": [
+      "l15",
+      "l18",
+      "l24",
+      "l19"
+    ],
+    "B_main": [
+      "l15",
+      "l18",
+      "l24",
+      "l19"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [],
+    "chars_A": 129,
+    "chars_B": 129,
+    "tokens_A": 66,
+    "tokens_B": 66,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A2-02",
+    "negative": false,
+    "targets": [
+      "l16",
+      "l19"
+    ],
+    "intent": {
+      "query": "Alpha 和 Beta 的缓存 TTL 分别是多少？",
+      "intent_type": "multi_project_compare",
+      "sub_intents": [
+        "Alpha 缓存 TTL",
+        "Beta 缓存 TTL"
+      ],
+      "target_dimensions": [
+        "缓存 TTL"
+      ],
+      "project_scope": [
+        "Alpha",
+        "Beta"
+      ],
+      "confidence": 0.72,
+      "fallback_reason": "「分别」为并列取值而非差异比较，按同维度跨项目对照解析",
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_project_compare"
+    },
+    "A_main": [
+      "l19",
+      "l16",
+      "l25",
+      "l26"
+    ],
+    "B_main": [
+      "l19",
+      "l16",
+      "l25",
+      "l26"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "multi_project_compare",
+        "confidence": 0.72,
+        "fallback": "「分别」为并列取值而非差异比较，按同维度跨项目对照解析"
+      }
+    ],
+    "chars_A": 128,
+    "chars_B": 128,
+    "tokens_A": 65,
+    "tokens_B": 65,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A2-03",
+    "negative": false,
+    "targets": [
+      "l27",
+      "l28"
+    ],
+    "intent": {
+      "query": "Gamma 和 Delta 的部署/发布参数？",
+      "intent_type": "multi_project_compare",
+      "sub_intents": [
+        "Gamma 部署参数",
+        "Gamma 发布参数",
+        "Delta 部署参数",
+        "Delta 发布参数"
+      ],
+      "target_dimensions": [
+        "部署参数",
+        "发布参数"
+      ],
+      "project_scope": [
+        "Gamma",
+        "Delta"
+      ],
+      "confidence": 0.78,
+      "fallback_reason": "「部署/发布参数」含两个子维度且未明示比较口径，按跨项目同维度对照解析",
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_project_compare"
+    },
+    "A_main": [
+      "l28",
+      "l21",
+      "l17",
+      "l20"
+    ],
+    "B_main": [
+      "l28",
+      "l21",
+      "l17",
+      "l20"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "multi_project_compare",
+        "confidence": 0.78,
+        "fallback": "「部署/发布参数」含两个子维度且未明示比较口径，按跨项目同维度对照解析"
+      }
+    ],
+    "chars_A": 125,
+    "chars_B": 125,
+    "tokens_A": 63,
+    "tokens_B": 63,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A2-04",
+    "negative": false,
+    "targets": [
+      "l15",
+      "l18",
+      "l24"
+    ],
+    "intent": {
+      "query": "所有项目里“同步层”这个术语分别指什么？",
+      "intent_type": "multi_project",
+      "sub_intents": [
+        "各项目中「同步层」术语所指含义"
+      ],
+      "target_dimensions": [
+        "术语定义"
+      ],
+      "project_scope": "all",
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_project"
+    },
+    "A_main": [
+      "l15"
+    ],
+    "B_main": [
+      "l15",
+      "l18",
+      "l24"
+    ],
+    "superset": true,
+    "added": [
+      "l18",
+      "l24"
+    ],
+    "removed": [],
+    "trace": [
+      {
+        "target": "l18",
+        "status": "admitted",
+        "ratio": 1,
+        "ref": {
+          "score": 5.7979,
+          "source": "same_project"
+        },
+        "score": 5.7979
+      },
+      {
+        "target": "l24",
+        "status": "admitted",
+        "ratio": 1,
+        "ref": {
+          "score": 5.8662,
+          "source": "same_project"
+        },
+        "score": 5.8662
+      }
+    ],
+    "chars_A": 33,
+    "chars_B": 91,
+    "tokens_A": 24,
+    "tokens_B": 50,
+    "token_increase_pct": 108.33,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A2-05",
+    "negative": false,
+    "targets": [
+      "l11",
+      "l03"
+    ],
+    "intent": {
+      "query": "Alpha 的审计日志和部署版本？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的审计日志和部署版本？"
+      ],
+      "target_dimensions": [
+        "的审计日志和部署版本？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l11",
+      "l25",
+      "l03",
+      "l17",
+      "l20"
+    ],
+    "B_main": [
+      "l11",
+      "l25",
+      "l03",
+      "l17",
+      "l20"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 143,
+    "chars_B": 143,
+    "tokens_A": 72,
+    "tokens_B": 72,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A2-06",
+    "negative": false,
+    "targets": [
+      "l12",
+      "l06"
+    ],
+    "intent": {
+      "query": "Beta 的对账批处理和部署版本？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的对账批处理和部署版本？"
+      ],
+      "target_dimensions": [
+        "的对账批处理和部署版本？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l12",
+      "l26",
+      "l06",
+      "l20"
+    ],
+    "B_main": [
+      "l12",
+      "l26",
+      "l06",
+      "l20"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 122,
+    "chars_B": 122,
+    "tokens_A": 60,
+    "tokens_B": 60,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-01",
+    "negative": false,
+    "targets": [
+      "l01"
+    ],
+    "intent": {
+      "query": "Alpha 的同步层 读写锁 单写者",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的同步层 读写锁 单写者"
+      ],
+      "target_dimensions": [
+        "的同步层 读写锁 单写者"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l01",
+      "l15",
+      "l24",
+      "l18",
+      "l02"
+    ],
+    "B_main": [
+      "l01",
+      "l15",
+      "l24",
+      "l18",
+      "l02"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 154,
+    "chars_B": 154,
+    "tokens_A": 76,
+    "tokens_B": 76,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-02",
+    "negative": false,
+    "targets": [
+      "l07"
+    ],
+    "intent": {
+      "query": "Gamma 的向量检索 维度 索引",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的向量检索 维度 索引"
+      ],
+      "target_dimensions": [
+        "的向量检索 维度 索引"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "B_main": [
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 112,
+    "chars_B": 112,
+    "tokens_A": 55,
+    "tokens_B": 55,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-03",
+    "negative": false,
+    "targets": [
+      "l09"
+    ],
+    "intent": {
+      "query": "Delta 的任务队列 重试 退避",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的任务队列 重试 退避"
+      ],
+      "target_dimensions": [
+        "的任务队列 重试 退避"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l09",
+      "l23",
+      "l10"
+    ],
+    "B_main": [
+      "l09",
+      "l23",
+      "l10"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 82,
+    "chars_B": 82,
+    "tokens_A": 45,
+    "tokens_B": 45,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-04",
+    "negative": false,
+    "targets": [
+      "l01"
+    ],
+    "intent": {
+      "query": "那个读写锁加单写者的项目叫什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个读写锁加单写者的项目叫什么？"
+      ],
+      "target_dimensions": [
+        "那个读写锁加单写者的项目叫什么？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference",
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l01"
+    ],
+    "B_main": [
+      "l01"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.35,
+        "fallback": "ambiguous_reference"
+      }
+    ],
+    "chars_A": 33,
+    "chars_B": 33,
+    "tokens_A": 23,
+    "tokens_B": 23,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-05",
+    "negative": false,
+    "targets": [
+      "l07"
+    ],
+    "intent": {
+      "query": "那个向量维度 1024、HNSW 的项目？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个向量维度 1024、HNSW 的项目？"
+      ],
+      "target_dimensions": [
+        "那个向量维度 1024、HNSW 的项目？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference",
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l07"
+    ],
+    "B_main": [
+      "l07"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.35,
+        "fallback": "ambiguous_reference"
+      }
+    ],
+    "chars_A": 38,
+    "chars_B": 38,
+    "tokens_A": 24,
+    "tokens_B": 24,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-06",
+    "negative": false,
+    "targets": [
+      "l14"
+    ],
+    "intent": {
+      "query": "那个先切 1% 流量观察半小时的发布？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个先切 1% 流量观察半小时的发布？"
+      ],
+      "target_dimensions": [
+        "那个先切 1% 流量观察半小时的发布？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference",
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l14"
+    ],
+    "B_main": [
+      "l14"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.35,
+        "fallback": "ambiguous_reference"
+      }
+    ],
+    "chars_A": 29,
+    "chars_B": 29,
+    "tokens_A": 22,
+    "tokens_B": 22,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-07",
+    "negative": false,
+    "targets": [
+      "l01"
+    ],
+    "intent": {
+      "query": "上次说的那个锁，是哪个项目？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "定位「上次说的那个锁」所属项目"
+      ],
+      "target_dimensions": [
+        "项目归属"
+      ],
+      "project_scope": [],
+      "confidence": 0.92,
+      "fallback_reason": "指代不明：无会话/时间锚点",
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "ambiguous"
+    },
+    "A_main": [],
+    "B_main": [],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.92,
+        "fallback": "指代不明：无会话/时间锚点"
+      }
+    ],
+    "chars_A": 0,
+    "chars_B": 0,
+    "tokens_A": 10,
+    "tokens_B": 10,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-08",
+    "negative": false,
+    "targets": [
+      "l08"
+    ],
+    "intent": {
+      "query": "之前那个 embedding 模型是什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "之前那个 embedding 模型是什么？"
+      ],
+      "target_dimensions": [
+        "之前那个 embedding 模型是什么？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference",
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l08"
+    ],
+    "B_main": [
+      "l08"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.35,
+        "fallback": "ambiguous_reference"
+      }
+    ],
+    "chars_A": 36,
+    "chars_B": 36,
+    "tokens_A": 25,
+    "tokens_B": 25,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-09",
+    "negative": false,
+    "targets": [
+      "l12"
+    ],
+    "intent": {
+      "query": "那个每天 02:30 跑的批处理？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "那个每天 02:30 跑的批处理？"
+      ],
+      "target_dimensions": [
+        "那个每天 02:30 跑的批处理？"
+      ],
+      "project_scope": [],
+      "confidence": 0.35,
+      "fallback_reason": "ambiguous_reference",
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l12",
+      "l26"
+    ],
+    "B_main": [
+      "l12",
+      "l26"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.35,
+        "fallback": "ambiguous_reference"
+      }
+    ],
+    "chars_A": 64,
+    "chars_B": 64,
+    "tokens_A": 36,
+    "tokens_B": 36,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-10",
+    "negative": false,
+    "targets": [
+      "l15",
+      "l16",
+      "l18",
+      "l19",
+      "l24"
+    ],
+    "intent": {
+      "query": "缓存和锁分别在哪些项目里出现过？",
+      "intent_type": "multi_project",
+      "sub_intents": [
+        "缓存出现在哪些项目",
+        "锁出现在哪些项目"
+      ],
+      "target_dimensions": [
+        "概念出现范围",
+        "项目分布"
+      ],
+      "project_scope": "all",
+      "confidence": 0.88,
+      "fallback_reason": null,
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_aspect"
+    },
+    "A_main": [
+      "l19"
+    ],
+    "B_main": [
+      "l19",
+      "l16"
+    ],
+    "superset": true,
+    "added": [
+      "l16"
+    ],
+    "removed": [],
+    "trace": [
+      {
+        "target": "l15",
+        "status": "not_in_l1"
+      },
+      {
+        "target": "l16",
+        "status": "admitted",
+        "ratio": 1,
+        "ref": {
+          "score": 3.7744,
+          "source": "same_project"
+        },
+        "score": 3.7744
+      },
+      {
+        "target": "l18",
+        "status": "not_in_l1"
+      },
+      {
+        "target": "l24",
+        "status": "not_in_l1"
+      }
+    ],
+    "chars_A": 38,
+    "chars_B": 68,
+    "tokens_A": 25,
+    "tokens_B": 39,
+    "token_increase_pct": 56,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-11",
+    "negative": false,
+    "targets": [
+      "l17",
+      "l20",
+      "l28"
+    ],
+    "intent": {
+      "query": "哪些项目有灰度发布？",
+      "intent_type": "multi_project",
+      "sub_intents": [
+        "哪些项目具备灰度发布"
+      ],
+      "target_dimensions": [
+        "灰度发布"
+      ],
+      "project_scope": "all",
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_project"
+    },
+    "A_main": [
+      "l28"
+    ],
+    "B_main": [
+      "l28",
+      "l17",
+      "l20"
+    ],
+    "superset": true,
+    "added": [
+      "l17",
+      "l20"
+    ],
+    "removed": [],
+    "trace": [
+      {
+        "target": "l17",
+        "status": "admitted",
+        "ratio": 1,
+        "ref": {
+          "score": 2.377,
+          "source": "same_project"
+        },
+        "score": 2.377
+      },
+      {
+        "target": "l20",
+        "status": "admitted",
+        "ratio": 1,
+        "ref": {
+          "score": 2.3595,
+          "source": "same_project"
+        },
+        "score": 2.3595
+      }
+    ],
+    "chars_A": 29,
+    "chars_B": 87,
+    "tokens_A": 23,
+    "tokens_B": 48,
+    "token_increase_pct": 108.7,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-12",
+    "negative": false,
+    "targets": [
+      "l25",
+      "l27"
+    ],
+    "intent": {
+      "query": "审计和索引重建分别属于哪个项目？",
+      "intent_type": "multi_project",
+      "sub_intents": [
+        "审计归属项目",
+        "索引重建归属项目"
+      ],
+      "target_dimensions": [
+        "项目归属"
+      ],
+      "project_scope": "all",
+      "confidence": 0.88,
+      "fallback_reason": null,
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "multi_aspect"
+    },
+    "A_main": [
+      "l27"
+    ],
+    "B_main": [
+      "l27",
+      "l25"
+    ],
+    "superset": true,
+    "added": [
+      "l25"
+    ],
+    "removed": [],
+    "trace": [
+      {
+        "target": "l25",
+        "status": "admitted",
+        "ratio": 1,
+        "ref": {
+          "score": 4.7338,
+          "source": "same_project"
+        },
+        "score": 4.7338
+      }
+    ],
+    "chars_A": 23,
+    "chars_B": 51,
+    "tokens_A": 22,
+    "tokens_B": 35,
+    "token_increase_pct": 59.09,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-13",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "那个不应该让 Agent 自己决定的机制是什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "识别「不应由 Agent 自主决定」的机制"
+      ],
+      "target_dimensions": [
+        "机制定义",
+        "权限边界"
+      ],
+      "project_scope": [],
+      "confidence": 0.9,
+      "fallback_reason": "指代不明：无名称锚点",
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "ambiguous"
+    },
+    "A_main": [],
+    "B_main": [],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.9,
+        "fallback": "指代不明：无名称锚点"
+      }
+    ],
+    "chars_A": 0,
+    "chars_B": 0,
+    "tokens_A": 10,
+    "tokens_B": 10,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-14",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "上次我们讨论的那个遗忘问题？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "定位「上次讨论的遗忘问题」"
+      ],
+      "target_dimensions": [
+        "问题定义"
+      ],
+      "project_scope": [],
+      "confidence": 0.9,
+      "fallback_reason": "指代不明：无时间锚点",
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "ambiguous"
+    },
+    "A_main": [],
+    "B_main": [],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.9,
+        "fallback": "指代不明：无时间锚点"
+      }
+    ],
+    "chars_A": 0,
+    "chars_B": 0,
+    "tokens_A": 10,
+    "tokens_B": 10,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A3-15",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "之前被否决的云端方案是什么？",
+      "intent_type": "ambiguous",
+      "sub_intents": [
+        "识别「之前被否决的云端方案」"
+      ],
+      "target_dimensions": [
+        "方案内容",
+        "否决记录"
+      ],
+      "project_scope": [],
+      "confidence": 0.88,
+      "fallback_reason": "指代不明：无时间锚点",
+      "source": "model",
+      "model_used": true,
+      "rule_intent_type": "ambiguous"
+    },
+    "A_main": [],
+    "B_main": [],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "ambiguous",
+        "confidence": 0.88,
+        "fallback": "指代不明：无时间锚点"
+      }
+    ],
+    "chars_A": 0,
+    "chars_B": 0,
+    "tokens_A": 10,
+    "tokens_B": 10,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-01",
+    "negative": false,
+    "targets": [
+      "l03"
+    ],
+    "intent": {
+      "query": "Alpha 部署版本号是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 部署版本号是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "部署版本号是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l03",
+      "l17",
+      "l20",
+      "l18",
+      "l02"
+    ],
+    "B_main": [
+      "l03",
+      "l17",
+      "l20",
+      "l18",
+      "l02"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 149,
+    "chars_B": 149,
+    "tokens_A": 73,
+    "tokens_B": 73,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-02",
+    "negative": false,
+    "targets": [
+      "l01"
+    ],
+    "intent": {
+      "query": "Alpha 写锁超时是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 写锁超时是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "写锁超时是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l01",
+      "l15",
+      "l24",
+      "l02"
+    ],
+    "B_main": [
+      "l01",
+      "l15",
+      "l24",
+      "l02"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 122,
+    "chars_B": 122,
+    "tokens_A": 62,
+    "tokens_B": 62,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-03",
+    "negative": false,
+    "targets": [
+      "l02"
+    ],
+    "intent": {
+      "query": "Alpha 缓存 TTL是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 缓存 TTL是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "缓存 TTL是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l02",
+      "l16",
+      "l19",
+      "l03"
+    ],
+    "B_main": [
+      "l02",
+      "l16",
+      "l19",
+      "l03"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 127,
+    "chars_B": 127,
+    "tokens_A": 63,
+    "tokens_B": 63,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-04",
+    "negative": false,
+    "targets": [
+      "l11"
+    ],
+    "intent": {
+      "query": "Alpha 审计日志保留是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 审计日志保留是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "审计日志保留是多少/是什么？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l11",
+      "l25",
+      "l02",
+      "l03"
+    ],
+    "B_main": [
+      "l11",
+      "l25",
+      "l02",
+      "l03"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 115,
+    "chars_B": 115,
+    "tokens_A": 59,
+    "tokens_B": 59,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-05",
+    "negative": false,
+    "targets": [
+      "l04"
+    ],
+    "intent": {
+      "query": "Beta 冲突重试上限是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 冲突重试上限是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "冲突重试上限是多少/是什么？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l04",
+      "l18",
+      "l23",
+      "l05"
+    ],
+    "B_main": [
+      "l04",
+      "l18",
+      "l23",
+      "l05"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 130,
+    "chars_B": 130,
+    "tokens_A": 63,
+    "tokens_B": 63,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-06",
+    "negative": false,
+    "targets": [
+      "l05"
+    ],
+    "intent": {
+      "query": "Beta 缓存 TTL是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 缓存 TTL是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "缓存 TTL是多少/是什么？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l05",
+      "l19",
+      "l16",
+      "l06"
+    ],
+    "B_main": [
+      "l05",
+      "l19",
+      "l16",
+      "l06"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 135,
+    "chars_B": 135,
+    "tokens_A": 64,
+    "tokens_B": 64,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-07",
+    "negative": false,
+    "targets": [
+      "l12"
+    ],
+    "intent": {
+      "query": "Beta 对账批处理时间是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 对账批处理时间是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "对账批处理时间是多少/是什么？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l12",
+      "l26",
+      "l05",
+      "l06"
+    ],
+    "B_main": [
+      "l12",
+      "l26",
+      "l05",
+      "l06"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 131,
+    "chars_B": 131,
+    "tokens_A": 62,
+    "tokens_B": 62,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-08",
+    "negative": false,
+    "targets": [
+      "l07"
+    ],
+    "intent": {
+      "query": "Gamma 向量维度是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 向量维度是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "向量维度是多少/是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "B_main": [
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 112,
+    "chars_B": 112,
+    "tokens_A": 55,
+    "tokens_B": 55,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-09",
+    "negative": false,
+    "targets": [
+      "l07"
+    ],
+    "intent": {
+      "query": "Gamma topK是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma topK是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "topK是多少/是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "B_main": [
+      "l07",
+      "l21",
+      "l08"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 112,
+    "chars_B": 112,
+    "tokens_A": 55,
+    "tokens_B": 55,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-10",
+    "negative": false,
+    "targets": [
+      "l13"
+    ],
+    "intent": {
+      "query": "Gamma 索引重建耗时是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 索引重建耗时是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "索引重建耗时是多少/是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l13",
+      "l27",
+      "l07"
+    ],
+    "B_main": [
+      "l13",
+      "l27",
+      "l07"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 84,
+    "chars_B": 84,
+    "tokens_A": 47,
+    "tokens_B": 47,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-11",
+    "negative": false,
+    "targets": [
+      "l09"
+    ],
+    "intent": {
+      "query": "Delta 队列退避是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 队列退避是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "队列退避是多少/是什么？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l09",
+      "l23",
+      "l10"
+    ],
+    "B_main": [
+      "l09",
+      "l23",
+      "l10"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 82,
+    "chars_B": 82,
+    "tokens_A": 45,
+    "tokens_B": 45,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-12",
+    "negative": false,
+    "targets": [
+      "l14"
+    ],
+    "intent": {
+      "query": "Delta 灰度观察时长是多少/是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 灰度观察时长是多少/是什么？"
+      ],
+      "target_dimensions": [
+        "灰度观察时长是多少/是什么？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l14",
+      "l28",
+      "l09",
+      "l17"
+    ],
+    "B_main": [
+      "l14",
+      "l28",
+      "l09",
+      "l17"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 115,
+    "chars_B": 115,
+    "tokens_A": 59,
+    "tokens_B": 59,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N01",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Alpha 使用的是什么消息队列？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 使用的是什么消息队列？"
+      ],
+      "target_dimensions": [
+        "使用的是什么消息队列？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l23",
+      "l24",
+      "l15",
+      "l16"
+    ],
+    "B_main": [
+      "l23",
+      "l24",
+      "l15",
+      "l16"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 117,
+    "chars_B": 117,
+    "tokens_A": 63,
+    "tokens_B": 63,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N02",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Beta 的向量维度是多少？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的向量维度是多少？"
+      ],
+      "target_dimensions": [
+        "的向量维度是多少？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l21",
+      "l19"
+    ],
+    "B_main": [
+      "l21",
+      "l19"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 76,
+    "chars_B": 76,
+    "tokens_A": 41,
+    "tokens_B": 41,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N03",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Gamma 的部署版本是 v3.2.1 吗？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 的部署版本是 v3.2.1 吗？"
+      ],
+      "target_dimensions": [
+        "的部署版本是 v3.2.1 吗？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l17",
+      "l20",
+      "l28"
+    ],
+    "B_main": [
+      "l17",
+      "l20",
+      "l28"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 87,
+    "chars_B": 87,
+    "tokens_A": 48,
+    "tokens_B": 48,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N04",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Delta 的缓存 TTL 是多少？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的缓存 TTL 是多少？"
+      ],
+      "target_dimensions": [
+        "的缓存 TTL 是多少？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l19",
+      "l16"
+    ],
+    "B_main": [
+      "l19",
+      "l16"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 68,
+    "chars_B": 68,
+    "tokens_A": 39,
+    "tokens_B": 39,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N05",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Alpha 的 Kubernetes 集群有几个节点？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的 Kubernetes 集群有几个节点？"
+      ],
+      "target_dimensions": [
+        "的 Kubernetes 集群有几个节点？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l16",
+      "l25"
+    ],
+    "B_main": [
+      "l16",
+      "l25"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 58,
+    "chars_B": 58,
+    "tokens_A": 36,
+    "tokens_B": 36,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N06",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Beta 的审计日志保留多少天？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的审计日志保留多少天？"
+      ],
+      "target_dimensions": [
+        "的审计日志保留多少天？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l25",
+      "l19"
+    ],
+    "B_main": [
+      "l25",
+      "l19"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 66,
+    "chars_B": 66,
+    "tokens_A": 38,
+    "tokens_B": 38,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N07",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Gamma 使用的消息队列是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Gamma 使用的消息队列是什么？"
+      ],
+      "target_dimensions": [
+        "使用的消息队列是什么？"
+      ],
+      "project_scope": [
+        "Gamma"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l23",
+      "l24",
+      "l22",
+      "l27"
+    ],
+    "B_main": [
+      "l23",
+      "l24",
+      "l22",
+      "l27"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 113,
+    "chars_B": 113,
+    "tokens_A": 63,
+    "tokens_B": 63,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N08",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Delta 的 embedding 模型是什么？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Delta 的 embedding 模型是什么？"
+      ],
+      "target_dimensions": [
+        "的 embedding 模型是什么？"
+      ],
+      "project_scope": [
+        "Delta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l22",
+      "l28"
+    ],
+    "B_main": [
+      "l22",
+      "l28"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 65,
+    "chars_B": 65,
+    "tokens_A": 39,
+    "tokens_B": 39,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N09",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Alpha 的灰度比例是 20% 吗？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Alpha 的灰度比例是 20% 吗？"
+      ],
+      "target_dimensions": [
+        "的灰度比例是 20% 吗？"
+      ],
+      "project_scope": [
+        "Alpha"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l20",
+      "l17",
+      "l28"
+    ],
+    "B_main": [
+      "l20",
+      "l17",
+      "l28"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 87,
+    "chars_B": 87,
+    "tokens_A": 48,
+    "tokens_B": 48,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  },
+  {
+    "case_id": "A4-N10",
+    "negative": true,
+    "targets": [],
+    "intent": {
+      "query": "Beta 的写锁超时是 250ms 吗？",
+      "intent_type": "single",
+      "sub_intents": [
+        "Beta 的写锁超时是 250ms 吗？"
+      ],
+      "target_dimensions": [
+        "的写锁超时是 250ms 吗？"
+      ],
+      "project_scope": [
+        "Beta"
+      ],
+      "confidence": 0.9,
+      "fallback_reason": null,
+      "source": "rule",
+      "model_used": false
+    },
+    "A_main": [
+      "l15",
+      "l24",
+      "l19"
+    ],
+    "B_main": [
+      "l15",
+      "l24",
+      "l19"
+    ],
+    "superset": true,
+    "added": [],
+    "removed": [],
+    "trace": [
+      {
+        "target": null,
+        "status": "not_applicable",
+        "intent": "single",
+        "confidence": 0.9,
+        "fallback": null
+      }
+    ],
+    "chars_A": 97,
+    "chars_B": 97,
+    "tokens_A": 52,
+    "tokens_B": 52,
+    "token_increase_pct": 0,
+    "token_source": "TokenMeter.estimateMessage (heuristic, chars/4+overhead)",
+    "hardCap": 16000
+  }
+]

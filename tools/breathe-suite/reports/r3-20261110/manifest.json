@@ -1,0 +1,21 @@
+{
+  "run_id": "r3-20261110",
+  "execution_commit": "b175304",
+  "dataset": "Benchmark-Synthetic v0.2.0",
+  "arm": "B-conditional-admission",
+  "production_router": "unchanged",
+  "l3": "not-run",
+  "input_tokens": null,
+  "repeat": 3,
+  "status": "partial-token-pending",
+  "hash": "71dbb93786d076fdbd0dac708520315cae659f42fdba0ac6c8f3a2250499e368",
+  "boundary_tests": "4/4",
+  "token_source": "TokenMeter.estimateMessage heuristic",
+  "payload_token_avg": {
+    "A": 52.38,
+    "B": 54.33
+  },
+  "payload_token_avg_increase_pct": 8.3,
+  "payload_token_p95_increase_pct": 59.09,
+  "payload_token_max_increase_pct": 108.7
+}

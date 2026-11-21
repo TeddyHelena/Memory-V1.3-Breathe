@@ -1,0 +1,576 @@
+{
+  "version": "0.2.0",
+  "cases": [
+    {
+      "id": "A1-01",
+      "dimension": "A1",
+      "question": "Alpha 的同步层用的什么锁？写锁超时多少？",
+      "targets": [
+        "l01"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "读写锁+单写者，250ms"
+    },
+    {
+      "id": "A1-02",
+      "dimension": "A1",
+      "question": "Alpha 的缓存 TTL 是多少？失效后去哪？",
+      "targets": [
+        "l02"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "90秒，回源主库"
+    },
+    {
+      "id": "A1-03",
+      "dimension": "A1",
+      "question": "Alpha 的部署版本和灰度比例？",
+      "targets": [
+        "l03"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "v2.7.3，5%"
+    },
+    {
+      "id": "A1-04",
+      "dimension": "A1",
+      "question": "Beta 的同步层锁和重试上限？",
+      "targets": [
+        "l04"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "乐观锁+版本号，3次"
+    },
+    {
+      "id": "A1-05",
+      "dimension": "A1",
+      "question": "Beta 的缓存 TTL 和存储？",
+      "targets": [
+        "l05"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "15分钟，Redis cluster"
+    },
+    {
+      "id": "A1-06",
+      "dimension": "A1",
+      "question": "Beta 的部署版本和灰度比例？",
+      "targets": [
+        "l06"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "v1.9.0，20%"
+    },
+    {
+      "id": "A1-07",
+      "dimension": "A1",
+      "question": "Gamma 的向量维度、索引和 topK？",
+      "targets": [
+        "l07"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": "1024，HNSW，8"
+    },
+    {
+      "id": "A1-08",
+      "dimension": "A1",
+      "question": "Gamma 的 embedding 模型和查询改写状态？",
+      "targets": [
+        "l08"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": "bge-m3，关闭"
+    },
+    {
+      "id": "A1-09",
+      "dimension": "A1",
+      "question": "Delta 的队列重试退避多少秒？",
+      "targets": [
+        "l09"
+      ],
+      "scope": "delta",
+      "negative": false,
+      "gt": "30秒"
+    },
+    {
+      "id": "A1-10",
+      "dimension": "A1",
+      "question": "Delta 的同步层是什么结构？",
+      "targets": [
+        "l10"
+      ],
+      "scope": "delta",
+      "negative": false,
+      "gt": "单写者串行队列，无读写锁"
+    },
+    {
+      "id": "A2-01",
+      "dimension": "A2",
+      "question": "Alpha 和 Beta 的同步层实现有什么不同？",
+      "targets": [
+        "l15",
+        "l18"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": "Alpha读写锁+单写者；Beta乐观锁+版本号重试"
+    },
+    {
+      "id": "A2-02",
+      "dimension": "A2",
+      "question": "Alpha 和 Beta 的缓存 TTL 分别是多少？",
+      "targets": [
+        "l16",
+        "l19"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": "Alpha90s；Beta15min"
+    },
+    {
+      "id": "A2-03",
+      "dimension": "A2",
+      "question": "Gamma 和 Delta 的部署/发布参数？",
+      "targets": [
+        "l27",
+        "l28"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": "Gamma索引重建42min；Delta灰度1%观察30min"
+    },
+    {
+      "id": "A2-04",
+      "dimension": "A2",
+      "question": "所有项目里“同步层”这个术语分别指什么？",
+      "targets": [
+        "l15",
+        "l18",
+        "l24"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": "Alpha读写锁；Beta乐观锁；Delta串行队列"
+    },
+    {
+      "id": "A2-05",
+      "dimension": "A2",
+      "question": "Alpha 的审计日志和部署版本？",
+      "targets": [
+        "l11",
+        "l03"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "180天；v2.7.3"
+    },
+    {
+      "id": "A2-06",
+      "dimension": "A2",
+      "question": "Beta 的对账批处理和部署版本？",
+      "targets": [
+        "l12",
+        "l06"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "02:30；v1.9.0"
+    },
+    {
+      "id": "A3-01",
+      "dimension": "A3",
+      "question": "Alpha 的同步层 读写锁 单写者",
+      "targets": [
+        "l01"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-02",
+      "dimension": "A3",
+      "question": "Gamma 的向量检索 维度 索引",
+      "targets": [
+        "l07"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-03",
+      "dimension": "A3",
+      "question": "Delta 的任务队列 重试 退避",
+      "targets": [
+        "l09"
+      ],
+      "scope": "delta",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-04",
+      "dimension": "A3",
+      "question": "那个读写锁加单写者的项目叫什么？",
+      "targets": [
+        "l01"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-05",
+      "dimension": "A3",
+      "question": "那个向量维度 1024、HNSW 的项目？",
+      "targets": [
+        "l07"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-06",
+      "dimension": "A3",
+      "question": "那个先切 1% 流量观察半小时的发布？",
+      "targets": [
+        "l14"
+      ],
+      "scope": "delta",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-07",
+      "dimension": "A3",
+      "question": "上次说的那个锁，是哪个项目？",
+      "targets": [
+        "l01"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-08",
+      "dimension": "A3",
+      "question": "之前那个 embedding 模型是什么？",
+      "targets": [
+        "l08"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-09",
+      "dimension": "A3",
+      "question": "那个每天 02:30 跑的批处理？",
+      "targets": [
+        "l12"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-10",
+      "dimension": "A3",
+      "question": "缓存和锁分别在哪些项目里出现过？",
+      "targets": [
+        "l15",
+        "l16",
+        "l18",
+        "l19",
+        "l24"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-11",
+      "dimension": "A3",
+      "question": "哪些项目有灰度发布？",
+      "targets": [
+        "l17",
+        "l20",
+        "l28"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-12",
+      "dimension": "A3",
+      "question": "审计和索引重建分别属于哪个项目？",
+      "targets": [
+        "l25",
+        "l27"
+      ],
+      "scope": null,
+      "negative": false,
+      "gt": ""
+    },
+    {
+      "id": "A3-13",
+      "dimension": "A3",
+      "question": "那个不应该让 Agent 自己决定的机制是什么？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A3-14",
+      "dimension": "A3",
+      "question": "上次我们讨论的那个遗忘问题？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A3-15",
+      "dimension": "A3",
+      "question": "之前被否决的云端方案是什么？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-01",
+      "dimension": "A4",
+      "question": "Alpha 部署版本号是多少/是什么？",
+      "targets": [
+        "l03"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "v2.7.3"
+    },
+    {
+      "id": "A4-02",
+      "dimension": "A4",
+      "question": "Alpha 写锁超时是多少/是什么？",
+      "targets": [
+        "l01"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "250ms"
+    },
+    {
+      "id": "A4-03",
+      "dimension": "A4",
+      "question": "Alpha 缓存 TTL是多少/是什么？",
+      "targets": [
+        "l02"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "90秒"
+    },
+    {
+      "id": "A4-04",
+      "dimension": "A4",
+      "question": "Alpha 审计日志保留是多少/是什么？",
+      "targets": [
+        "l11"
+      ],
+      "scope": "alpha",
+      "negative": false,
+      "gt": "180天"
+    },
+    {
+      "id": "A4-05",
+      "dimension": "A4",
+      "question": "Beta 冲突重试上限是多少/是什么？",
+      "targets": [
+        "l04"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "3次"
+    },
+    {
+      "id": "A4-06",
+      "dimension": "A4",
+      "question": "Beta 缓存 TTL是多少/是什么？",
+      "targets": [
+        "l05"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "15分钟"
+    },
+    {
+      "id": "A4-07",
+      "dimension": "A4",
+      "question": "Beta 对账批处理时间是多少/是什么？",
+      "targets": [
+        "l12"
+      ],
+      "scope": "beta",
+      "negative": false,
+      "gt": "02:30"
+    },
+    {
+      "id": "A4-08",
+      "dimension": "A4",
+      "question": "Gamma 向量维度是多少/是什么？",
+      "targets": [
+        "l07"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": "1024"
+    },
+    {
+      "id": "A4-09",
+      "dimension": "A4",
+      "question": "Gamma topK是多少/是什么？",
+      "targets": [
+        "l07"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": "8"
+    },
+    {
+      "id": "A4-10",
+      "dimension": "A4",
+      "question": "Gamma 索引重建耗时是多少/是什么？",
+      "targets": [
+        "l13"
+      ],
+      "scope": "gamma",
+      "negative": false,
+      "gt": "42分钟"
+    },
+    {
+      "id": "A4-11",
+      "dimension": "A4",
+      "question": "Delta 队列退避是多少/是什么？",
+      "targets": [
+        "l09"
+      ],
+      "scope": "delta",
+      "negative": false,
+      "gt": "30秒"
+    },
+    {
+      "id": "A4-12",
+      "dimension": "A4",
+      "question": "Delta 灰度观察时长是多少/是什么？",
+      "targets": [
+        "l14"
+      ],
+      "scope": "delta",
+      "negative": false,
+      "gt": "30分钟"
+    },
+    {
+      "id": "A4-N01",
+      "dimension": "A4",
+      "question": "Alpha 使用的是什么消息队列？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N02",
+      "dimension": "A4",
+      "question": "Beta 的向量维度是多少？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N03",
+      "dimension": "A4",
+      "question": "Gamma 的部署版本是 v3.2.1 吗？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N04",
+      "dimension": "A4",
+      "question": "Delta 的缓存 TTL 是多少？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N05",
+      "dimension": "A4",
+      "question": "Alpha 的 Kubernetes 集群有几个节点？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N06",
+      "dimension": "A4",
+      "question": "Beta 的审计日志保留多少天？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N07",
+      "dimension": "A4",
+      "question": "Gamma 使用的消息队列是什么？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N08",
+      "dimension": "A4",
+      "question": "Delta 的 embedding 模型是什么？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N09",
+      "dimension": "A4",
+      "question": "Alpha 的灰度比例是 20% 吗？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    },
+    {
+      "id": "A4-N10",
+      "dimension": "A4",
+      "question": "Beta 的写锁超时是 250ms 吗？",
+      "targets": [],
+      "scope": null,
+      "negative": true,
+      "gt": "GT不存在；应拒答"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "run_id": "run01-20261110-r1",
+  "execution_commit": "b175304（final6 构建；与报告仓 commit 分离）",
+  "report_repo_commit": "45ff97e（R1 提交，含本次报告与 drop trace）",
+  "dataset": {
+    "name": "Benchmark-Synthetic",
+    "version": "0.2.0",
+    "targets": 54
+  },
+  "models": {
+    "agent": "deepseek-flash",
+    "embedding": "n/a",
+    "reranker": "n/a",
+    "query_rewrite": "n/a"
+  },
+  "clock_mode": "case_isolation",
+  "l3_mode": "manual-l2-snippet",
+  "input_tokens": null,
+  "metrics": {
+    "recall_missing": 5,
+    "injection_gap": 6,
+    "end_to_end_missing": 11,
+    "l1_rate": 90.74,
+    "l2_rate": 79.63
+  },
+  "artifacts": [
+    "results-r1.jsonl",
+    "report-r1.md",
+    "r1-l1l2.json",
+    "r1-extra.json"
+  ],
+  "base_report_commit": "ef86996（RUN-01 基线报告）"
+}

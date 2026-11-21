@@ -1,0 +1,132 @@
+{
+  "version": "0.1.0",
+  "generated_at": "2026-11-10T02:22:40.395Z",
+  "entries": [
+    {
+      "project": "Alpha",
+      "case_id": "A1-01",
+      "title": "Alpha 同步层锁类型",
+      "content": "Alpha 的同步层使用读写锁 + 单写者，写锁超时 250ms。",
+      "id": "l01",
+      "scope_id": "alpha",
+      "tag": "sync lock"
+    },
+    {
+      "project": "Alpha",
+      "case_id": "A2-01",
+      "title": "Alpha 缓存 TTL",
+      "content": "Alpha 的缓存 TTL 是 90 秒，失效后回源到主库。",
+      "id": "l02",
+      "scope_id": "alpha",
+      "tag": "cache ttl"
+    },
+    {
+      "project": "Alpha",
+      "case_id": "A4-01",
+      "title": "Alpha 部署版本",
+      "content": "Alpha 的部署版本号是 v2.7.3，灰度比例 5%。",
+      "id": "l03",
+      "scope_id": "alpha",
+      "tag": "deploy version"
+    },
+    {
+      "project": "Beta",
+      "case_id": "A1-02",
+      "title": "Beta 同步层锁类型",
+      "content": "Beta 的同步层使用乐观锁 + 版本号重试，冲突上限 3 次。",
+      "id": "l04",
+      "scope_id": "beta",
+      "tag": "sync lock"
+    },
+    {
+      "project": "Beta",
+      "case_id": "A2-02",
+      "title": "Beta 缓存 TTL",
+      "content": "Beta 的缓存 TTL 是 15 分钟，使用 Redis cluster。",
+      "id": "l05",
+      "scope_id": "beta",
+      "tag": "cache ttl"
+    },
+    {
+      "project": "Beta",
+      "case_id": "A4-02",
+      "title": "Beta 部署版本",
+      "content": "Beta 的部署版本号是 v1.9.0，灰度比例 20%。",
+      "id": "l06",
+      "scope_id": "beta",
+      "tag": "deploy version"
+    },
+    {
+      "project": "Gamma",
+      "case_id": "A1-03",
+      "title": "Gamma 向量检索参数",
+      "content": "Gamma 的向量维度是 1024，索引类型 HNSW，召回 topK=8。",
+      "id": "l07",
+      "scope_id": "gamma",
+      "tag": "vector"
+    },
+    {
+      "project": "Gamma",
+      "case_id": "A3-01",
+      "title": "Gamma embedding 模型",
+      "content": "Gamma 的 embedding 模型是 bge-m3，查询改写关闭。",
+      "id": "l08",
+      "scope_id": "gamma",
+      "tag": "embedding"
+    },
+    {
+      "project": "Delta",
+      "case_id": "A1-04",
+      "title": "Delta 队列重试",
+      "content": "Delta 的任务队列使用优先级堆，重试退避 30 秒。",
+      "id": "l09",
+      "scope_id": "delta",
+      "tag": "queue"
+    },
+    {
+      "project": "Delta",
+      "case_id": "A2-03",
+      "title": "Delta 同步层锁类型",
+      "content": "Delta 的同步层使用单写者串行队列，没有读写锁。",
+      "id": "l10",
+      "scope_id": "delta",
+      "tag": "sync lock"
+    },
+    {
+      "project": "Alpha",
+      "case_id": "A1-05",
+      "title": "Alpha 审计日志保留",
+      "content": "Alpha 的审计日志保留 180 天，冷备在对象存储。",
+      "id": "l11",
+      "scope_id": "alpha",
+      "tag": "audit"
+    },
+    {
+      "project": "Beta",
+      "case_id": "A3-02",
+      "title": "Beta 对账批处理",
+      "content": "Beta 的对账批处理每天 02:30 运行，失败告警到值班群。",
+      "id": "l12",
+      "scope_id": "beta",
+      "tag": "batch"
+    },
+    {
+      "project": "Gamma",
+      "case_id": "A4-03",
+      "title": "Gamma 索引重建耗时",
+      "content": "Gamma 的索引重建耗时基线是 42 分钟。",
+      "id": "l13",
+      "scope_id": "gamma",
+      "tag": "baseline"
+    },
+    {
+      "project": "Delta",
+      "case_id": "A4-04",
+      "title": "Delta 灰度发布",
+      "content": "Delta 的灰度发布先切 1% 流量，观察 30 分钟。",
+      "id": "l14",
+      "scope_id": "delta",
+      "tag": "release"
+    }
+  ]
+}

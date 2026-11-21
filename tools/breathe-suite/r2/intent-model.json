@@ -1,0 +1,13 @@
+{
+  "A2-01": {"intent_type":"multi_project_compare","sub_intents":["Alpha 同步层实现","Beta 同步层实现"],"target_dimensions":["同步层实现"],"project_scope":["Alpha","Beta"],"confidence":0.96,"fallback_reason":null},
+  "A2-02": {"intent_type":"multi_project_compare","sub_intents":["Alpha 缓存 TTL","Beta 缓存 TTL"],"target_dimensions":["缓存 TTL"],"project_scope":["Alpha","Beta"],"confidence":0.72,"fallback_reason":"「分别」为并列取值而非差异比较，按同维度跨项目对照解析"},
+  "A2-03": {"intent_type":"multi_project_compare","sub_intents":["Gamma 部署参数","Gamma 发布参数","Delta 部署参数","Delta 发布参数"],"target_dimensions":["部署参数","发布参数"],"project_scope":["Gamma","Delta"],"confidence":0.78,"fallback_reason":"「部署/发布参数」含两个子维度且未明示比较口径，按跨项目同维度对照解析"},
+  "A2-04": {"intent_type":"multi_project","sub_intents":["各项目中「同步层」术语所指含义"],"target_dimensions":["术语定义"],"project_scope":"all","confidence":0.9,"fallback_reason":null},
+  "A3-07": {"intent_type":"ambiguous","sub_intents":["定位「上次说的那个锁」所属项目"],"target_dimensions":["项目归属"],"project_scope":[],"confidence":0.92,"fallback_reason":"指代不明：无会话/时间锚点"},
+  "A3-10": {"intent_type":"multi_project","sub_intents":["缓存出现在哪些项目","锁出现在哪些项目"],"target_dimensions":["概念出现范围","项目分布"],"project_scope":"all","confidence":0.88,"fallback_reason":null},
+  "A3-11": {"intent_type":"multi_project","sub_intents":["哪些项目具备灰度发布"],"target_dimensions":["灰度发布"],"project_scope":"all","confidence":0.9,"fallback_reason":null},
+  "A3-12": {"intent_type":"multi_project","sub_intents":["审计归属项目","索引重建归属项目"],"target_dimensions":["项目归属"],"project_scope":"all","confidence":0.88,"fallback_reason":null},
+  "A3-13": {"intent_type":"ambiguous","sub_intents":["识别「不应由 Agent 自主决定」的机制"],"target_dimensions":["机制定义","权限边界"],"project_scope":[],"confidence":0.9,"fallback_reason":"指代不明：无名称锚点"},
+  "A3-14": {"intent_type":"ambiguous","sub_intents":["定位「上次讨论的遗忘问题」"],"target_dimensions":["问题定义"],"project_scope":[],"confidence":0.9,"fallback_reason":"指代不明：无时间锚点"},
+  "A3-15": {"intent_type":"ambiguous","sub_intents":["识别「之前被否决的云端方案」"],"target_dimensions":["方案内容","否决记录"],"project_scope":[],"confidence":0.88,"fallback_reason":"指代不明：无时间锚点"}
+}

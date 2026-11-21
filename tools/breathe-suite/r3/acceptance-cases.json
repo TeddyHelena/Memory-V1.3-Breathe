@@ -1,0 +1,14 @@
+{
+  "version": "r3.0.0",
+  "principle": "B.main ⊇ A.main; augmentation must not remove A's valid evidence",
+  "cases": [
+    {"id":"B-01","kind":"multi_target_one_high_one_low","targets":["H","L"],"expected":"H admitted; L below 0.35 -> low_relevance, not admitted","must_not":"admit low target"},
+    {"id":"B-02","kind":"multi_target_all_high","targets":["H1","H2"],"expected":"both admitted; B.main superset A.main"},
+    {"id":"B-03","kind":"single_target","targets":["S"],"expected":"B.main == A.main","must_not":"change single-target main"},
+    {"id":"B-04","kind":"negative","targets":[],"expected":"B.main == A.main","must_not":"invent candidate"},
+    {"id":"B-05","kind":"target_not_in_l1","targets":["missing"],"expected":"not admitted; recall_missing recorded","must_not":"fabricate"},
+    {"id":"B-06","kind":"ambiguous_low_confidence","targets":[],"expected":"fallback A","must_not":"trigger B"},
+    {"id":"B-07","kind":"cross_project_isolation","targets":["alpha_only"],"expected":"no beta/gamma candidate","must_not":"cross-project contamination"},
+    {"id":"B-08","kind":"a_main_empty","targets":["target"],"expected":"B.main empty","must_not":"admit without A baseline"}
+  ]
+}

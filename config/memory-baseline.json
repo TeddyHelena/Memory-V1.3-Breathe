@@ -1,0 +1,24 @@
+{
+  "schema": "memory-baseline/1",
+  "updatedAt": "2026-10-16",
+  "source": "MemoryV1.3-部署生效存档_20261010.md:16-18（10-10 实际生效的配置）+ Lite 收尾（2026-10-15）",
+  "why": "记录【部署决定】必须为真的开关。⛔ 与 profile patch 里的活配置是**两个来源**：判据比对这两者，不一致就红。⛔ 不要照抄活配置来改这份文件——那就把'唯一真源'变成'跟现状一致'，判据当场失去意义（2026-10-15 那次假阳正是因为判据只回答『盘上==进程内吗』）",
+  "mustBe": {
+    "enableRoute": {
+      "expect": true,
+      "why": "面②（动态召回）的总开关。10-10 生效配置里是 True；2026-10-16 实测 profile patch 里**没有这个键** ⇒ 吃默认 false ⇒ route.rounds=0、107 条 longterm 一条都进不了注入。关了它 ⇒ access_count 停涨（唯一增量来源是路由命中）⇒ 降层判据用一张停摆的表。"
+    },
+    "freshFromTurnClock": {
+      "expect": true,
+      "why": "E3 接线（真 fresh 进打分）。⚠️ 与 enableRoute 是一对：它同时决定**权重向量**（开=标定权重 w2_pri 0.4；关=冻结权重 w2_pri 0）⇒ 只开 enableRoute 不开它，是'面②回来了但仍用 fresh=pri'的混合态，不报红但行为与 10-10 生效态不同，故基线把两个都标 true。"
+    },
+    "verifyUserQuote": {
+      "expect": true,
+      "why": "写入前『用户原话比对』——防幻觉的机械防线（比对失败即改走候选）。⛔ 只有排障时才允许关，关掉等于把软层判据当硬层用。"
+    }
+  },
+  "weightSets": {
+    "whenFreshWired": { "w1_rel": 0.4, "w2_pri": 0.4, "w3_fresh": 0.4, "w4_imp": 0.2, "w3_process": 0 },
+    "whenFreshFrozen": { "w1_rel": 0.4, "w2_pri": 0, "w3_fresh": 0.4, "w4_imp": 0.2, "w3_process": 0 }
+  }
+}

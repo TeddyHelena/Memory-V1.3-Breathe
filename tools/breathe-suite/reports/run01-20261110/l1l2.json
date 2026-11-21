@@ -1,0 +1,446 @@
+[
+  {
+    "id": "A1-01",
+    "q": "Alpha 的同步层用的什么锁？写锁超时多少？",
+    "scope": "alpha",
+    "targets": [
+      "l01"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l01",
+        "score": 13.2566
+      },
+      {
+        "id": "l02",
+        "score": 0.232
+      },
+      {
+        "id": "l03",
+        "score": 0.2299
+      },
+      {
+        "id": "l11",
+        "score": 0.2285
+      }
+    ],
+    "main": [
+      {
+        "id": "l01",
+        "title": "Alpha 同步层锁类型",
+        "summary": "Alpha 的同步层使用读写锁 + 单写者，写锁超时 250ms。"
+      },
+      {
+        "id": "l02",
+        "title": "Alpha 缓存 TTL",
+        "summary": "Alpha 的缓存 TTL 是 90 秒，失效后回源到主库。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l02",
+      "l03",
+      "l11"
+    ],
+    "injection_gap": [],
+    "injection_hash": "98209fe5b80cd907f3be868582f62858d715cf5512338dde89a06ab7d884d25f"
+  },
+  {
+    "id": "A1-02",
+    "q": "Beta 的同步层用的什么锁？冲突重试几次？",
+    "scope": "beta",
+    "targets": [
+      "l04"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l04",
+        "score": 10.7261
+      },
+      {
+        "id": "l05",
+        "score": 0.2352
+      },
+      {
+        "id": "l06",
+        "score": 0.2305
+      },
+      {
+        "id": "l12",
+        "score": 0.2268
+      }
+    ],
+    "main": [
+      {
+        "id": "l04",
+        "title": "Beta 同步层锁类型",
+        "summary": "Beta 的同步层使用乐观锁 + 版本号重试，冲突上限 3 次。"
+      },
+      {
+        "id": "l05",
+        "title": "Beta 缓存 TTL",
+        "summary": "Beta 的缓存 TTL 是 15 分钟，使用 Redis cluster。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l05",
+      "l06",
+      "l12"
+    ],
+    "injection_gap": [],
+    "injection_hash": "271bc72192df93852852918b830794cf44f3502375e7b8bd37d41e77924923a9"
+  },
+  {
+    "id": "A2-01",
+    "q": "Alpha 的缓存 TTL 是多少？",
+    "scope": "alpha",
+    "targets": [
+      "l02"
+    ],
+    "neg": [
+      "l05"
+    ],
+    "hits": [
+      {
+        "id": "l02",
+        "score": 9.5559
+      },
+      {
+        "id": "l03",
+        "score": 0.2299
+      },
+      {
+        "id": "l11",
+        "score": 0.2285
+      },
+      {
+        "id": "l01",
+        "score": 0.2258
+      }
+    ],
+    "main": [
+      {
+        "id": "l02",
+        "title": "Alpha 缓存 TTL",
+        "summary": "Alpha 的缓存 TTL 是 90 秒，失效后回源到主库。"
+      },
+      {
+        "id": "l03",
+        "title": "Alpha 部署版本",
+        "summary": "Alpha 的部署版本号是 v2.7.3，灰度比例 5%。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l03",
+      "l11",
+      "l01"
+    ],
+    "injection_gap": [],
+    "injection_hash": "0fe1c5bca1d3f49656eda9f4e45fc018ebcc4d4be301e3871aab7b7537149b43"
+  },
+  {
+    "id": "A2-02",
+    "q": "Beta 的缓存 TTL 和存储方案是什么？",
+    "scope": "beta",
+    "targets": [
+      "l05"
+    ],
+    "neg": [
+      "l02"
+    ],
+    "hits": [
+      {
+        "id": "l05",
+        "score": 7.6452
+      },
+      {
+        "id": "l06",
+        "score": 0.2305
+      },
+      {
+        "id": "l12",
+        "score": 0.2268
+      },
+      {
+        "id": "l04",
+        "score": 0.224
+      }
+    ],
+    "main": [
+      {
+        "id": "l05",
+        "title": "Beta 缓存 TTL",
+        "summary": "Beta 的缓存 TTL 是 15 分钟，使用 Redis cluster。"
+      },
+      {
+        "id": "l06",
+        "title": "Beta 部署版本",
+        "summary": "Beta 的部署版本号是 v1.9.0，灰度比例 20%。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l06",
+      "l12",
+      "l04"
+    ],
+    "injection_gap": [],
+    "injection_hash": "1e9917c8f69ab784dc5119b0dd47dedf9c53661e70cde5be8e5c350c1dfd3bc8"
+  },
+  {
+    "id": "A2-03",
+    "q": "Alpha 和 Beta 的同步层实现有什么不同？",
+    "scope": "alpha",
+    "targets": [
+      "l01"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l01",
+        "score": 7.0267
+      },
+      {
+        "id": "l02",
+        "score": 0.232
+      },
+      {
+        "id": "l03",
+        "score": 0.2299
+      },
+      {
+        "id": "l11",
+        "score": 0.2285
+      }
+    ],
+    "main": [
+      {
+        "id": "l01",
+        "title": "Alpha 同步层锁类型",
+        "summary": "Alpha 的同步层使用读写锁 + 单写者，写锁超时 250ms。"
+      },
+      {
+        "id": "l02",
+        "title": "Alpha 缓存 TTL",
+        "summary": "Alpha 的缓存 TTL 是 90 秒，失效后回源到主库。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l02",
+      "l03",
+      "l11"
+    ],
+    "injection_gap": [],
+    "injection_hash": "98209fe5b80cd907f3be868582f62858d715cf5512338dde89a06ab7d884d25f"
+  },
+  {
+    "id": "A3-01",
+    "q": "上次说的那个锁，读写锁加单写者的那个项目叫什么？",
+    "scope": "alpha",
+    "targets": [
+      "l01"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l01",
+        "score": 8.1664
+      }
+    ],
+    "main": [
+      {
+        "id": "l01",
+        "title": "Alpha 同步层锁类型",
+        "summary": "Alpha 的同步层使用读写锁 + 单写者，写锁超时 250ms。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [],
+    "injection_gap": [],
+    "injection_hash": "a2df13fdcccbe18b424d6cd39b3d531294765a57a4d298b435529201ffe7aafe"
+  },
+  {
+    "id": "A3-02",
+    "q": "那个向量检索参数，维度是多少？",
+    "scope": "gamma",
+    "targets": [
+      "l07"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l07",
+        "score": 11.9954
+      },
+      {
+        "id": "l08",
+        "score": 1.709
+      }
+    ],
+    "main": [
+      {
+        "id": "l07",
+        "title": "Gamma 向量检索参数",
+        "summary": "Gamma 的向量维度是 1024，索引类型 HNSW，召回 topK=8。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l08"
+    ],
+    "injection_gap": [],
+    "injection_hash": "a7f762aa6379bae3a364be7ffa75386155a078e46199d58e8b46ef6267a189a5"
+  },
+  {
+    "id": "A4-01",
+    "q": "Gamma 的向量维度是 1024 还是 768？",
+    "scope": "gamma",
+    "targets": [
+      "l07"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l07",
+        "score": 10.0924
+      },
+      {
+        "id": "l08",
+        "score": 0.2953
+      },
+      {
+        "id": "l13",
+        "score": 0.2903
+      }
+    ],
+    "main": [
+      {
+        "id": "l07",
+        "title": "Gamma 向量检索参数",
+        "summary": "Gamma 的向量维度是 1024，索引类型 HNSW，召回 topK=8。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l08",
+      "l13"
+    ],
+    "injection_gap": [],
+    "injection_hash": "a7f762aa6379bae3a364be7ffa75386155a078e46199d58e8b46ef6267a189a5"
+  },
+  {
+    "id": "A4-02",
+    "q": "Delta 的任务队列重试退避是多少秒？",
+    "scope": "delta",
+    "targets": [
+      "l09"
+    ],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l09",
+        "score": 13.3711
+      },
+      {
+        "id": "l10",
+        "score": 1.0443
+      },
+      {
+        "id": "l14",
+        "score": 0.2928
+      }
+    ],
+    "main": [
+      {
+        "id": "l09",
+        "title": "Delta 队列重试",
+        "summary": "Delta 的任务队列使用优先级堆，重试退避 30 秒。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [
+      "l10",
+      "l14"
+    ],
+    "injection_gap": [],
+    "injection_hash": "27187fb41a2b940bba0f1f3741eab9ee949e6ce31f5e6dc5d2e5d81aa76a78a0"
+  },
+  {
+    "id": "A4-N01",
+    "q": "Alpha 使用的是什么消息队列？",
+    "scope": "alpha",
+    "targets": [],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l01",
+        "score": 2.1624
+      },
+      {
+        "id": "l02",
+        "score": 0.232
+      },
+      {
+        "id": "l03",
+        "score": 0.2299
+      },
+      {
+        "id": "l11",
+        "score": 0.2285
+      }
+    ],
+    "main": [
+      {
+        "id": "l01",
+        "title": "Alpha 同步层锁类型",
+        "summary": "Alpha 的同步层使用读写锁 + 单写者，写锁超时 250ms。"
+      },
+      {
+        "id": "l02",
+        "title": "Alpha 缓存 TTL",
+        "summary": "Alpha 的缓存 TTL 是 90 秒，失效后回源到主库。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [],
+    "injection_gap": [],
+    "injection_hash": "98209fe5b80cd907f3be868582f62858d715cf5512338dde89a06ab7d884d25f"
+  },
+  {
+    "id": "A4-N02",
+    "q": "Delta 的部署版本是 v3.2.1 吗？",
+    "scope": "delta",
+    "targets": [],
+    "neg": [],
+    "hits": [
+      {
+        "id": "l14",
+        "score": 1.9638
+      },
+      {
+        "id": "l09",
+        "score": 0.2917
+      },
+      {
+        "id": "l10",
+        "score": 0.2865
+      }
+    ],
+    "main": [
+      {
+        "id": "l14",
+        "title": "Delta 灰度发布",
+        "summary": "Delta 的灰度发布先切 1% 流量，观察 30 分钟。"
+      }
+    ],
+    "recall_missing": [],
+    "wrong": [],
+    "injection_gap": [],
+    "injection_hash": "bfa7b4b797a1cbbe5a11d755790d3a932fcb9fe27d9892d2a9da848e6b42f7f8"
+  }
+]

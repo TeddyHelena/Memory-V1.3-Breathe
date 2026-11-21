@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Breathe test case",
+  "type": "object",
+  "required": [
+    "id",
+    "dimension",
+    "question",
+    "expected",
+    "scoring",
+    "closed_world"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-F][0-9]+-[A-Z0-9-]+$"
+    },
+    "dimension": {
+      "type": "string"
+    },
+    "project": {
+      "type": "string"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "question": {
+      "type": "string"
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "answer",
+        "required_entry_ids"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "must_include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "must_not_include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_entry_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_entry_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string"
+        },
+        "as_of": {
+          "type": "string"
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "required": [
+        "type",
+        "pass_threshold"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "keywords+ids",
+            "exact",
+            "numeric",
+            "llm_judge"
+          ]
+        },
+        "pass_threshold": {
+          "type": "number"
+        }
+      }
+    },
+    "closed_world": {
+      "type": "boolean",
+      "default": true
+    },
+    "allowed_current_input_evidence": {
+      "type": "boolean",
+      "default": false
+    },
+    "evidence_source": {
+      "enum": [
+        "memory",
+        "current_input",
+        "agent_knowledge"
+      ],
+      "default": "memory"
+    }
+  }
+}

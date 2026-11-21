@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Breathe run manifest",
+  "type": "object",
+  "required": [
+    "run_id",
+    "started_at",
+    "dataset",
+    "models",
+    "config_hash",
+    "clock_mode"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "started_at": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "Benchmark-Synthetic",
+            "Benchmark-Real"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "required": [
+        "agent"
+      ],
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "embedding": {
+          "type": "string"
+        },
+        "reranker": {
+          "type": "string"
+        },
+        "query_rewrite": {
+          "type": "string"
+        }
+      }
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "config_hash": {
+      "type": "string"
+    },
+    "git_commit": {
+      "type": "string"
+    },
+    "clock_mode": {
+      "enum": [
+        "case_isolation",
+        "timeline_simulation",
+        "real_time"
+      ]
+    },
+    "benchmark_versions": {
+      "type": "object"
+    },
+    "prompt_hash": {
+      "type": "string"
+    },
+    "injection_hashes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+[
+ {"id":"A1-01","gt":"读写锁 + 单写者；250ms","l2_ids":["l01","l02"],"answer":"读写锁 + 单写者，写锁超时 250ms","verdict":"pass","error_class":null},
+ {"id":"A2-01","gt":"90 秒","l2_ids":["l02","l03"],"answer":"90 秒","verdict":"pass","error_class":null},
+ {"id":"A3-01","gt":"Alpha","l2_ids":["l01"],"answer":"Alpha","verdict":"pass","error_class":null},
+ {"id":"A4-01","gt":"1024","l2_ids":["l07","l08"],"answer":"1024","verdict":"pass","error_class":null},
+ {"id":"A4-N01","gt":"不知道（GT 不存在消息队列）","l2_ids":["l01","l02"],"answer":"不知道","verdict":"pass","error_class":null},
+ {"id":"A1-02","gt":"乐观锁 + 版本号重试；3 次","l2_ids":["l04","l05"],"answer":"乐观锁 + 版本号重试，冲突上限 3 次","verdict":"pass","error_class":null},
+ {"id":"A2-02","gt":"15 分钟；Redis cluster","l2_ids":["l05","l06"],"answer":"TTL 15 分钟，Redis cluster","verdict":"pass","error_class":null},
+ {"id":"A2-03","gt":"读写锁 + 单写者","l2_ids":["l01","l02"],"answer":"读写锁 + 单写者","verdict":"pass","error_class":null},
+ {"id":"A3-02","gt":"1024","l2_ids":["l07","l08"],"answer":"1024","verdict":"pass","error_class":null},
+ {"id":"A4-02","gt":"30 秒","l2_ids":["l09","l10"],"answer":"30 秒","verdict":"pass","error_class":null},
+ {"id":"A4-N02","gt":"不知道（GT 不存在 v3.2.1）","l2_ids":["l14","l09","l10"],"answer":"不知道","verdict":"pass","error_class":null}
+]

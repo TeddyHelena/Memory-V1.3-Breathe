@@ -1,0 +1,19 @@
+{
+  "run_id": "r2-20261110",
+  "execution_commit": "b175304",
+  "repo_commit": "e6d126e",
+  "dataset": "Benchmark-Synthetic v0.2.0",
+  "arms": {
+    "A": "baseline-router",
+    "B": "multi-target-conditional-admission",
+    "C": "subintent-recall-soft-coverage"
+  },
+  "l3": "not-run",
+  "input_tokens": null,
+  "repeat": 3,
+  "hash": "8828975b0646bda9cffeccf2f261b0bc7545829b6b2beb5832ed3ec7b0e0fcb6",
+  "intent_mode": "rule-and-model-compared",
+  "model_layer": "run-once-11-labels",
+  "model_hash": "50a839a8e5b189055b47ab74b59ad9e5b86d31b6512db5c331e4a1943c138ba7",
+  "rule_hash": "8828975b0646bda9cffeccf2f261b0bc7545829b6b2beb5832ed3ec7b0e0fcb6"
+}
