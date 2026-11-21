@@ -1,0 +1,16 @@
+# dsh-memory-container v0.5.0 开发挂载覆盖层
+# 替换下面两个绝对路径后，通过 dsh --patch 叠加。
+- insert:
+    - id: memory-container
+      name: '/absolute/path/to/dsh-memory-container/lib/index.js'
+      config:
+        containerRoot: '/absolute/path/to/harness_memory_container'
+        injectPersona: true
+        personaMode: full
+        searchTopK: 5
+        searchArchive: false
+        hotMaxChars: 16000
+        workspaceId: ''
+        projectId: ''
+        apiPrefix: /api/memory
+        allowEdit: false
