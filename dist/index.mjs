@@ -262,6 +262,176 @@ function assertChannelConsistency(operation, targetLayer) {
 	if (operation === "propose" && targetLayer !== "pending") throw new WriteError(ERR.INVALID_INPUT, "propose 只能写入 pending 层");
 	if ((operation === "remember" || operation === "update" || operation === "forget") && targetLayer === "pending") throw new WriteError(ERR.INVALID_INPUT, `${operation} 不得写入 pending 层`);
 }
+function readLock(lockPath) {
+	try {
+		const raw = fs$1.readFileSync(lockPath, "utf-8");
+		const parsed = JSON.parse(raw);
+		return typeof parsed?.token === "string" ? parsed : null;
+	} catch {
+		return null;
+	}
+}
+/**
+* 同步微睡（毫秒）。用于有界重试的间隔。
+* 用 Atomics.wait 而非 busy-loop：不烧 CPU；插件侧写事务本身是同步的，不能用 await。
+*/
+function sleepSync(ms) {
+	if (ms <= 0) return;
+	const shared = new Int32Array(new SharedArrayBuffer(4));
+	Atomics.wait(shared, 0, 0, ms);
+}
+/**
+* 尝试获取写入锁（含有界短重试）。
+* @throws WriteError(LOCK_BUSY) 当锁被另一个存活实例持有，且重试预算耗尽
+*/
+function acquireWriteLock(containerRoot, options = {}) {
+	const attempts = Math.max(1, Math.min(10, options.retry?.attempts ?? 1));
+	const budgetMs = Math.max(0, Math.min(2e3, options.retry?.budgetMs ?? 0));
+	if (attempts > 1 && budgetMs > 0) {
+		const started = Date.now();
+		let lastError;
+		for (let i = 0; i < attempts; i++) try {
+			return acquireWriteLockOnce(containerRoot, options);
+		} catch (error) {
+			lastError = error;
+			if (!(error instanceof WriteError) || error.code !== ERR.LOCK_BUSY) throw error;
+			const remaining = budgetMs - (Date.now() - started);
+			if (i === attempts - 1 || remaining <= 0) break;
+			sleepSync(Math.min(remaining, 10 * (i + 1) + 30));
+		}
+		throw lastError;
+	}
+	return acquireWriteLockOnce(containerRoot, options);
+}
+/** 单次尝试（原实现），不含重试逻辑 */
+function acquireWriteLockOnce(containerRoot, options = {}) {
+	const holder = options.holder ?? "unknown";
+	const lockPath = path$1.join(containerRoot, options.lockFile ?? ".memory-write.lock");
+	const token = randomUUID();
+	const now = Date.now();
+	const payload = () => JSON.stringify({
+		token,
+		pid: process.pid,
+		host: os.hostname(),
+		holder,
+		startedAt: new Date(now).toISOString(),
+		heartbeatAt: (/* @__PURE__ */ new Date()).toISOString()
+	}, null, 2) + "\n";
+	try {
+		fs$1.writeFileSync(lockPath, payload(), {
+			encoding: "utf-8",
+			flag: "wx",
+			mode: 384
+		});
+		return {
+			token,
+			release: () => releaseLock(lockPath, token)
+		};
+	} catch (error) {
+		if (error?.code !== "EEXIST") throw error;
+	}
+	const existing = readLock(lockPath);
+	if (!existing && fs$1.existsSync(lockPath)) throw new WriteError(ERR.LOCK_BUSY, "锁文件存在但内容不可验证；为避免误接管，已拒绝写入，请检查锁文件后人工恢复");
+	if (!shouldTakeOver(existing)) {
+		const who = existing ? `${existing.holder}(pid ${existing.pid}@${existing.host})` : "未知持有者";
+		throw new WriteError(ERR.LOCK_BUSY, `容器被另一个实例占用（${who}，心跳 ${existing?.heartbeatAt ?? "未知"}）。` + (existing?.host === os.hostname() ? "请先关闭该 DSH 实例；确认进程退出后可自动接管。" : "该锁来自其他主机，当前版本无法安全判断远端进程是否存活；请先确认远端写入者已停止，再由管理员人工清理锁文件。"));
+	}
+	const claimPath = `${lockPath}.takeover`;
+	if (!acquireClaim(claimPath, `${token}:${Date.now()}`)) throw new WriteError(ERR.LOCK_BUSY, "接管陈旧锁失败：另一个实例正在接管（接管令牌被占）");
+	try {
+		const cur = readLock(lockPath);
+		if (!cur && fs$1.existsSync(lockPath)) throw new WriteError(ERR.LOCK_BUSY, "接管复核发现锁文件不可解析；为避免误接管，已拒绝写入");
+		if (cur && !shouldTakeOver(cur)) throw new WriteError(ERR.LOCK_BUSY, "接管陈旧锁失败：锁已被他人续期或重建");
+		try {
+			fs$1.unlinkSync(lockPath);
+		} catch {}
+		try {
+			fs$1.writeFileSync(lockPath, payload(), {
+				encoding: "utf-8",
+				flag: "wx",
+				mode: 384
+			});
+		} catch (error) {
+			if (error?.code === "EEXIST") throw new WriteError(ERR.LOCK_BUSY, "接管陈旧锁失败：另一个实例已先建立新锁");
+			throw error;
+		}
+		return {
+			token,
+			release: () => releaseLock(lockPath, token)
+		};
+	} finally {
+		try {
+			fs$1.unlinkSync(claimPath);
+		} catch {}
+	}
+}
+/**
+* 【Ledger · L-2】拿"接管令牌"：`wx` 独占创建 ⇒ 同一时刻只有一个能拿到。
+* 令牌仅在同机 PID 已退出时回收；旧格式、远端或活进程令牌一律 fail-closed。
+*/
+function acquireClaim(claimPath, claimToken) {
+	const write = () => fs$1.writeFileSync(claimPath, JSON.stringify({
+		token: claimToken,
+		at: Date.now(),
+		pid: process.pid,
+		host: os.hostname()
+	}) + "\n", {
+		encoding: "utf-8",
+		flag: "wx",
+		mode: 384
+	});
+	try {
+		write();
+		return true;
+	} catch (error) {
+		if (error?.code !== "EEXIST") throw error;
+	}
+	try {
+		const raw = JSON.parse(fs$1.readFileSync(claimPath, "utf-8"));
+		if (raw?.host !== os.hostname() || isProcessAlive(raw?.pid ?? 0)) return false;
+		fs$1.unlinkSync(claimPath);
+	} catch {
+		return false;
+	}
+	try {
+		write();
+		return true;
+	} catch {
+		return false;
+	}
+}
+/**
+* 【Ledger · L-1×L-2】**该不该接管**：仅同机持有者进程已死时允许接管。
+*   心跳超时不构成租约；远端 PID 无法探测时拒绝自动接管。
+* ⚠️ 这一条**两处都要用**（进入接管前的判定、以及拿到接管令牌后的复判）——
+*    第一版只改了前一处的，结果卡在复判："锁已被他人续期或重建"（其实那条锁的主人早死了）。
+*/
+function shouldTakeOver(existing) {
+	if (!existing) return true;
+	if (existing.host === os.hostname()) return !isProcessAlive(existing.pid);
+	return false;
+}
+/**
+* 【Ledger · L-1×L-2】本机进程还活着吗：`kill(pid, 0)` 只探测不发信号。
+* 判定口径：ESRCH = 不存在（死）；EPERM = 存在但没权限动它（**算活着**，保守侧）。
+*/
+function isProcessAlive(pid) {
+	if (!Number.isInteger(pid) || pid <= 0) return false;
+	try {
+		process.kill(pid, 0);
+		return true;
+	} catch (error) {
+		return error?.code === "EPERM";
+	}
+}
+/** 释放锁：只有 token 匹配才删，避免删掉别人刚接管的锁 */
+function releaseLock(lockPath, token) {
+	const existing = readLock(lockPath);
+	if (!existing || existing.token !== token) return;
+	try {
+		fs$1.unlinkSync(lockPath);
+	} catch {}
+}
 // src/policy.ts
 /** 旧条目没有 scope 时视为全局，升级不要求迁移旧容器。 */
 function memoryScope(entry) {
@@ -1559,6 +1729,7 @@ var MemoryContainer = class MemoryContainer {
 	load(options = {}) {
 		const verify = options.verify ?? true;
 		const repairProjection = options.repairProjection ?? false;
+		const persistRepairs = options.persistRepairs ?? true;
 		const indexPath = path$1.join(this.root, "index.json");
 		if (!fs$1.existsSync(indexPath)) throw new Error(`[memory-container] index.json 不存在: ${indexPath}`);
 		const raw = fs$1.readFileSync(indexPath, "utf-8");
@@ -1600,10 +1771,24 @@ var MemoryContainer = class MemoryContainer {
 		}
 		if (this.repairedThisLoad) {
 			this.repairedThisLoad = false;
+			if (!persistRepairs) return parsed;
+			let repairLock = null;
+			try {
+				repairLock = acquireWriteLock(this.root, { holder: "self-repair" });
+			} catch (error) {
+				if (error instanceof WriteError && error.code === ERR.LOCK_BUSY) {
+					this.indexMergeEvents.push(`${(/* @__PURE__ */ new Date()).toISOString()} 自愈落盘跳过：写入锁被占用（他人正在写，盘上快照由其落定）`);
+					if (this.indexMergeEvents.length > 10) this.indexMergeEvents.shift();
+					return parsed;
+				}
+				throw error;
+			}
 			try {
 				this.saveIndex();
 			} catch (error) {
 				this.indexMergeEvents.push(`${(/* @__PURE__ */ new Date()).toISOString()} 自愈落盘失败（保留内存内修正）: ${String(error).slice(0, 80)}`);
+			} finally {
+				repairLock.release();
 			}
 		}
 		return parsed;
@@ -3697,176 +3882,23 @@ function sweepDecision(snap, nowMs, minIntervalMs = MIN_RUN_INTERVAL_MS) {
 		decidedBy: lastKey === null ? "first" : "day"
 	};
 }
-function readLock(lockPath) {
-	try {
-		const raw = fs$1.readFileSync(lockPath, "utf-8");
-		const parsed = JSON.parse(raw);
-		return typeof parsed?.token === "string" ? parsed : null;
-	} catch {
-		return null;
-	}
-}
 /**
-* 同步微睡（毫秒）。用于有界重试的间隔。
-* 用 Atomics.wait 而非 busy-loop：不烧 CPU；插件侧写事务本身是同步的，不能用 await。
+* 【L3-B3 · 2026-10-15 · 作者 拍**删**】`sweepDue` 已删（原 12 行）。
+*
+* 删的依据：
+*   ① 门禁 `scan:dead` 判它 **「无任何使用 → 整段可删」**（仅测试当 oracle）
+*   ② **它不是独立实现，是薄适配** —— 原文就一行：
+*      `sweepDecision({ lastAt: at, lastAutoAt: at, lastDayKey: null }, nowMs, intervalMs).run`
+*      ⇒ 保留它 = **同一规则两份门面**（重复的权威，正是 Lite 要治的病）
+*   ③ 它的历史使命（钉住"新旧判据分歧"）**已结案入册**
+*
+* ⭐ **判据价值搬到两处，一处不丢**：
+*   · `test/decay-monitor.test.mjs` 里那 8 条 A5 判据**改成直接断言 `sweepDecision`**
+*     （legacy 输入形状由**测试自己**构造 ⇒ 参照物归测试所有）
+*   · `试验场/decay-stress-20261011` 的 A5 八条同样改成**脚本自持**的 legacy 助手
+*
+* ⇒ ⛔ **今后要做"新旧口径对照"，参照物写在调用方（测试/试验场），⛔ 不许再在 src 里养第二份门面。**
 */
-function sleepSync(ms) {
-	if (ms <= 0) return;
-	const shared = new Int32Array(new SharedArrayBuffer(4));
-	Atomics.wait(shared, 0, 0, ms);
-}
-/**
-* 尝试获取写入锁（含有界短重试）。
-* @throws WriteError(LOCK_BUSY) 当锁被另一个存活实例持有，且重试预算耗尽
-*/
-function acquireWriteLock(containerRoot, options = {}) {
-	const attempts = Math.max(1, Math.min(10, options.retry?.attempts ?? 1));
-	const budgetMs = Math.max(0, Math.min(2e3, options.retry?.budgetMs ?? 0));
-	if (attempts > 1 && budgetMs > 0) {
-		const started = Date.now();
-		let lastError;
-		for (let i = 0; i < attempts; i++) try {
-			return acquireWriteLockOnce(containerRoot, options);
-		} catch (error) {
-			lastError = error;
-			if (!(error instanceof WriteError) || error.code !== ERR.LOCK_BUSY) throw error;
-			const remaining = budgetMs - (Date.now() - started);
-			if (i === attempts - 1 || remaining <= 0) break;
-			sleepSync(Math.min(remaining, 10 * (i + 1) + 30));
-		}
-		throw lastError;
-	}
-	return acquireWriteLockOnce(containerRoot, options);
-}
-/** 单次尝试（原实现），不含重试逻辑 */
-function acquireWriteLockOnce(containerRoot, options = {}) {
-	const holder = options.holder ?? "unknown";
-	const lockPath = path$1.join(containerRoot, options.lockFile ?? ".memory-write.lock");
-	const token = randomUUID();
-	const now = Date.now();
-	const payload = () => JSON.stringify({
-		token,
-		pid: process.pid,
-		host: os.hostname(),
-		holder,
-		startedAt: new Date(now).toISOString(),
-		heartbeatAt: (/* @__PURE__ */ new Date()).toISOString()
-	}, null, 2) + "\n";
-	try {
-		fs$1.writeFileSync(lockPath, payload(), {
-			encoding: "utf-8",
-			flag: "wx",
-			mode: 384
-		});
-		return {
-			token,
-			release: () => releaseLock(lockPath, token)
-		};
-	} catch (error) {
-		if (error?.code !== "EEXIST") throw error;
-	}
-	const existing = readLock(lockPath);
-	if (!existing && fs$1.existsSync(lockPath)) throw new WriteError(ERR.LOCK_BUSY, "锁文件存在但内容不可验证；为避免误接管，已拒绝写入，请检查锁文件后人工恢复");
-	if (!shouldTakeOver(existing)) {
-		const who = existing ? `${existing.holder}(pid ${existing.pid}@${existing.host})` : "未知持有者";
-		throw new WriteError(ERR.LOCK_BUSY, `容器被另一个实例占用（${who}，心跳 ${existing?.heartbeatAt ?? "未知"}）。` + (existing?.host === os.hostname() ? "请先关闭该 DSH 实例；确认进程退出后可自动接管。" : "该锁来自其他主机，当前版本无法安全判断远端进程是否存活；请先确认远端写入者已停止，再由管理员人工清理锁文件。"));
-	}
-	const claimPath = `${lockPath}.takeover`;
-	if (!acquireClaim(claimPath, `${token}:${Date.now()}`)) throw new WriteError(ERR.LOCK_BUSY, "接管陈旧锁失败：另一个实例正在接管（接管令牌被占）");
-	try {
-		const cur = readLock(lockPath);
-		if (!cur && fs$1.existsSync(lockPath)) throw new WriteError(ERR.LOCK_BUSY, "接管复核发现锁文件不可解析；为避免误接管，已拒绝写入");
-		if (cur && !shouldTakeOver(cur)) throw new WriteError(ERR.LOCK_BUSY, "接管陈旧锁失败：锁已被他人续期或重建");
-		try {
-			fs$1.unlinkSync(lockPath);
-		} catch {}
-		try {
-			fs$1.writeFileSync(lockPath, payload(), {
-				encoding: "utf-8",
-				flag: "wx",
-				mode: 384
-			});
-		} catch (error) {
-			if (error?.code === "EEXIST") throw new WriteError(ERR.LOCK_BUSY, "接管陈旧锁失败：另一个实例已先建立新锁");
-			throw error;
-		}
-		return {
-			token,
-			release: () => releaseLock(lockPath, token)
-		};
-	} finally {
-		try {
-			fs$1.unlinkSync(claimPath);
-		} catch {}
-	}
-}
-/**
-* 【Ledger · L-2】拿"接管令牌"：`wx` 独占创建 ⇒ 同一时刻只有一个能拿到。
-* 令牌仅在同机 PID 已退出时回收；旧格式、远端或活进程令牌一律 fail-closed。
-*/
-function acquireClaim(claimPath, claimToken) {
-	const write = () => fs$1.writeFileSync(claimPath, JSON.stringify({
-		token: claimToken,
-		at: Date.now(),
-		pid: process.pid,
-		host: os.hostname()
-	}) + "\n", {
-		encoding: "utf-8",
-		flag: "wx",
-		mode: 384
-	});
-	try {
-		write();
-		return true;
-	} catch (error) {
-		if (error?.code !== "EEXIST") throw error;
-	}
-	try {
-		const raw = JSON.parse(fs$1.readFileSync(claimPath, "utf-8"));
-		if (raw?.host !== os.hostname() || isProcessAlive(raw?.pid ?? 0)) return false;
-		fs$1.unlinkSync(claimPath);
-	} catch {
-		return false;
-	}
-	try {
-		write();
-		return true;
-	} catch {
-		return false;
-	}
-}
-/**
-* 【Ledger · L-1×L-2】**该不该接管**：仅同机持有者进程已死时允许接管。
-*   心跳超时不构成租约；远端 PID 无法探测时拒绝自动接管。
-* ⚠️ 这一条**两处都要用**（进入接管前的判定、以及拿到接管令牌后的复判）——
-*    第一版只改了前一处的，结果卡在复判："锁已被他人续期或重建"（其实那条锁的主人早死了）。
-*/
-function shouldTakeOver(existing) {
-	if (!existing) return true;
-	if (existing.host === os.hostname()) return !isProcessAlive(existing.pid);
-	return false;
-}
-/**
-* 【Ledger · L-1×L-2】本机进程还活着吗：`kill(pid, 0)` 只探测不发信号。
-* 判定口径：ESRCH = 不存在（死）；EPERM = 存在但没权限动它（**算活着**，保守侧）。
-*/
-function isProcessAlive(pid) {
-	if (!Number.isInteger(pid) || pid <= 0) return false;
-	try {
-		process.kill(pid, 0);
-		return true;
-	} catch (error) {
-		return error?.code === "EPERM";
-	}
-}
-/** 释放锁：只有 token 匹配才删，避免删掉别人刚接管的锁 */
-function releaseLock(lockPath, token) {
-	const existing = readLock(lockPath);
-	if (!existing || existing.token !== token) return;
-	try {
-		fs$1.unlinkSync(lockPath);
-	} catch {}
-}
 // src/pins.ts
 /**
 * 【P7】钉住名单：被钉住的条目永不遗忘（旁挂文件，⛔ 不改条目 frontmatter）。
@@ -12430,11 +12462,15 @@ var MemoryWriter = class {
 		const indexPath = this.container.resolvePath("index.json");
 		let indexBackup;
 		let indexBefore;
-		const persistBefore = this.container.captureIndexPersistence();
+		let persistBefore;
 		try {
-			this.container.load({ verify: false });
+			this.container.load({
+				verify: false,
+				persistRepairs: false
+			});
 			indexBackup = fs$1.readFileSync(indexPath, "utf-8");
 			indexBefore = structuredClone(this.container.getIndex());
+			persistBefore = this.container.captureIndexPersistence();
 		} catch (snapshotError) {
 			this.log.error(`写入事务无法建立快照（index.json 不可读）: ${String(snapshotError)}`);
 			throw snapshotError;
