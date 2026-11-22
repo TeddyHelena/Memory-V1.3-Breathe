@@ -21,7 +21,7 @@
     "lib"
   ],
   "scripts": {
-    "clean": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
+    "clean": "node scripts/clean.mjs",
     "build": "npm run clean && npm run build:host && npm run build:client && npm run build:ui && npm run build:manifest",
     "build:manifest": "node scripts/build-manifest.mjs",
     "build:host": "tsc -p tsconfig.json",
