@@ -68,7 +68,7 @@ const server = http.createServer((req, res) => {
     }
     if (mode === 'timeout') {
       // 挂住不回：页面必须走到"超时/失败可见"，而不是显示成功
-      setTimeout(() => { try { json(res, 504, { ok: false, reason: '[fault-proxy] 注入的超时' }) } catch { /* 客户端已放弃 */ } }, 30_000)
+      setTimeout(() => { try { json(res, 504, { ok: false, reason: '[fault-proxy] 注入的超时' }) } catch { /* 客户端已放弃 */ } }, 10_000)
       return
     }
   }
