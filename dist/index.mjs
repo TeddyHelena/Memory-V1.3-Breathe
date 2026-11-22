@@ -13683,7 +13683,6 @@ function apply(ctx, config) {
 		};
 	}
 	let pub;
-	let pubFailed = false;
 	let pubIntentFailed = false;
 	let pubSwept = false;
 	if (config.containerRoot) {
@@ -13728,7 +13727,6 @@ function apply(ctx, config) {
 			let planned;
 			if (config.publicNotice && config.chainJudge) {
 				pub = computePublication();
-				pubFailed = pub === void 0;
 				if (pub?.prevDue && pub.intentBatch && !pub.dueDuplicate && !pub.intentDuplicate) {
 					pubIntentFailed = !appendEvent(config.containerRoot, "publication", {
 						batch: pub.intentBatch,
@@ -13801,47 +13799,89 @@ function apply(ctx, config) {
 			}
 		}
 	}
-	if (config.containerRoot && config.publicNotice) {
-		if (!config.chainJudge) logger.warn("[P7] publicNotice=true 但 chainJudge=false：公示与遗忘会分叉 ⇒ 本次不公示（请先开 chainJudge）");
-		else if (!config.decayDailyCheck) logger.info("[P7] 自动扫描关闭 ⇒ 本次不公示（没有扫描就不产生公示周期）");
-		else try {
-			const p = pub;
-			if (!p || pubFailed) logger.warn("[P7] 公示批次不可用（计算失败）⇒ 本次不落公示行（链级遗忘也未执行）");
-			else {
-				if (pubSwept && p.prevDue && p.dueBatch && !p.dueDuplicate) {
-					const archivedDue = p.due.filter((id) => container.entryMeta(id)?.layer === "archive");
-					appendEvent(config.containerRoot, "publication", {
-						batch: p.dueBatch,
-						kind: "due",
-						day: p.day,
-						ids: archivedDue,
-						note: p.prevCount === 0 ? "到期批次为空（今日无）" : p.due.length === 0 ? "到期但全被钉住或已重新活跃" : archivedDue.length === p.due.length ? "到期执行" : archivedDue.length ? "到期部分执行（其余已重新活跃或被钉）" : "到期但全被钉住或已重新活跃"
-					}, logger);
-				}
-				if (!p.publishNew) {} else if (!p.notice || p.duplicate) {} else if (p.prevDue && !pubSwept) logger.warn(`[P7] 到期批次 ${p.prevBatch ?? ""} 未执行（扫描未跑）⇒ 本次不落新批次，保留到期债`);
-				else appendEvent(config.containerRoot, "publication", p.notice.ids.length ? {
-					batch: p.batch,
-					...p.notice,
-					waiting: p.waiting,
-					overLimit: p.overLimit
-				} : {
-					batch: p.batch,
+	/**
+	* 【P7 · 2026-11-22】到期消费的**落账**：启动与定时共用这一份（⛔ 不许两套口径）。
+	* `swept` = 这一轮扫描**真的跑过**（闸门拦下/半批抛错时禁止写"到期执行"，那是谎报）。
+	*/
+	const recordPublication = (p, swept) => {
+		try {
+			if (swept && p.prevDue && p.dueBatch && !p.dueDuplicate) {
+				const archivedDue = p.due.filter((id) => container.entryMeta(id)?.layer === "archive");
+				appendEvent(config.containerRoot, "publication", {
+					batch: p.dueBatch,
+					kind: "due",
 					day: p.day,
-					ids: [],
-					note: "今日无",
-					publishedDay: p.notice.publishedDay,
-					expireDay: p.notice.expireDay,
-					...p.notice.publishedWallDay ? {
-						publishedWallDay: p.notice.publishedWallDay,
-						expireWallDay: p.notice.expireWallDay
-					} : {},
-					waiting: p.waiting,
-					overLimit: p.overLimit
+					ids: archivedDue,
+					note: p.prevCount === 0 ? "到期批次为空（今日无）" : p.due.length === 0 ? "到期但全被钉住或已重新活跃" : archivedDue.length === p.due.length ? "到期执行" : archivedDue.length ? "到期部分执行（其余已重新活跃或被钉）" : "到期但全被钉住或已重新活跃"
 				}, logger);
 			}
+			if (!p.publishNew) {} else if (!p.notice || p.duplicate) {} else if (p.prevDue && !swept) logger.warn(`[P7] 到期批次 ${p.prevBatch ?? ""} 未执行（扫描未跑）⇒ 本次不落新批次，保留到期债`);
+			else appendEvent(config.containerRoot, "publication", p.notice.ids.length ? {
+				batch: p.batch,
+				...p.notice,
+				waiting: p.waiting,
+				overLimit: p.overLimit
+			} : {
+				batch: p.batch,
+				day: p.day,
+				ids: [],
+				note: "今日无",
+				publishedDay: p.notice.publishedDay,
+				expireDay: p.notice.expireDay,
+				...p.notice.publishedWallDay ? {
+					publishedWallDay: p.notice.publishedWallDay,
+					expireWallDay: p.notice.expireWallDay
+				} : {},
+				waiting: p.waiting,
+				overLimit: p.overLimit
+			}, logger);
 		} catch (e) {
 			logger.warn(`[P7] 公示落账失败（已忽略）：${e instanceof Error ? e.message : String(e)}`);
 		}
+	};
+	/**
+	* 【P7 tick · 2026-11-22】只消费**已到期**的那一批，**不占当天闸门**。
+	*
+	* 为什么以前不注册 tick：tick 跑一次就推进"今天已扫"的闸门 ⇒ 当天启动被判 same-day
+	* ⇒ 到期批次被当天的新公示覆盖（到期丢了）。
+	* 现在为什么能：`runSweepLocked` 的 `force` 路径**本来就不推进** `lastAutoAt`/`lastDayKey`
+	* （只写 lastAt/lastCount/lastBatch）⇒ "只消费到期、不占额度"的语义已经存在，不必新造。
+	* ⛔ 没有到期批次时**什么都不做**（不落行、不写状态），避免每 10 分钟刷一条账。
+	*/
+	const consumeDueTick = () => {
+		if (!config.containerRoot) return;
+		const p = computePublication();
+		if (!p || !p.prevDue) return;
+		if (p.intentBatch && !p.dueDuplicate && !p.intentDuplicate) {
+			if (!appendEvent(config.containerRoot, "publication", {
+				batch: p.intentBatch,
+				kind: "due-intent",
+				prevBatch: p.prevBatch,
+				day: p.day,
+				ids: p.due
+			}, logger)) {
+				logger.error("[P7] tick：到期消费意图落盘失败 ⇒ 本次不搬（避免搬完无账）");
+				return;
+			}
+		}
+		const out = runDueSweep({
+			force: true,
+			gate: resolveGateSnapshot(config.containerRoot, Date.now()),
+			root: config.containerRoot,
+			planOverride: p.override,
+			pins: loadPins(config.containerRoot),
+			entries: sweepEntries(container.getIndex().entries, void 0, container.getIndex().hot_order, injectionLedger.deliveredCounts()),
+			relocate: (id, layer, o) => writer.relocate(id, layer, o),
+			readLayer: (id) => container.getIndex().entries.find((e) => e.id === id)?.layer,
+			onStateWriteFail: (e) => logger.error(`[decay] ⛔ 状态文件写入失败（tick 到期消费）：${e instanceof Error ? e.message : String(e)}`)
+		});
+		recordPublication(p, out.ran);
+		logger.info(`[P7] tick 到期消费：批次 ${p.prevBatch ?? "-"} → 搬 ${out.archived.length} 条（不占当天闸门）`);
+	};
+	if (config.containerRoot && config.publicNotice) {
+		if (!config.chainJudge) logger.warn("[P7] publicNotice=true 但 chainJudge=false：公示与遗忘会分叉 ⇒ 本次不公示（请先开 chainJudge）");
+		else if (!config.decayDailyCheck) logger.info("[P7] 自动扫描关闭 ⇒ 本次不公示（没有扫描就不产生公示周期）");
+		else if (pub) recordPublication(pub, pubSwept);
 	}
 	/**
 	* ── 【goal ④ · 2026-10-14】进程内**每日自检**：解除"不重启就停摆" ─────────────
@@ -13853,8 +13893,19 @@ function apply(ctx, config) {
 	* ⇒ **一次盘都不写**。所以每 10 分钟问一次的真实代价只是一次小 JSON 读。
 	*/
 	if (config.containerRoot && config.decayDailyCheck) {
-		if (config.publicNotice) logger.info("[P7] 公示开启 ⇒ 定时自检不扫描（到期只由启动路径消费；避免 tick 先占掉当天闸门）");
-		else {
+		if (config.publicNotice) {
+			logger.info("[P7] 公示开启 ⇒ 定时自检只消费到期（force 路径不推进当天闸门）");
+			ctx.effect(() => {
+				const timer = setInterval(() => {
+					try {
+						consumeDueTick();
+					} catch (e) {
+						ctx.logger?.warn?.(`[P7] 到期 tick 失败（不影响运行）：${e instanceof Error ? e.message : String(e)}`);
+					}
+				}, DECAY_DAILY_CHECK_MS);
+				return () => clearInterval(timer);
+			}, "memory-container: P7 due-only tick");
+		} else {
 			const root = config.containerRoot;
 			ctx.effect(() => {
 				const tick = () => {
