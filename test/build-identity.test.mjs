@@ -86,3 +86,29 @@ test('⑥ 清单必须与真实产物对得上（这条才抓得住"清单自己
   assert.deepEqual(b.missing, [], `构建清单里有对不上的文件：${JSON.stringify(b.missing)} —— 它们不进哈希 = 改了看不见`)
   assert.ok(b.files >= 10, `参与哈希的文件太少（${b.files}），清单可能被削过`)
 })
+
+// ── 【2026-11-22 补】构建哈希必须覆盖**每一个**运行期模块 ──────────────────
+// 修前 `BUILD_FILES` 是手写的 18 文件清单，而 `lib/` 有几十个 `.js`：
+// `api.js` / `lock.js` / `decay-sweep.js` / `subjects.js` / `idem.js` / `chain-render.js`
+// 全在清单外 ⇒ 改这些文件、重新构建，`diskHash` 不动 ⇒ **stale 恒为 false**。
+// 实测：当天修 `idem.ts` 后哈希还是 5fd4298d，只能靠手工 grep 才敢确认。
+// 这条用例逐个改"以前不在清单里"的模块，任何一个没让 stale 变 true 就算红。
+test('⑦ 覆盖全部运行期模块：改任何一个 lib/*.js 都必须判 stale', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mc-buildid-all-'))
+  try {
+    fs.cpSync(path.resolve(import.meta.dirname, '..', 'lib'), dir, { recursive: true })
+    const captured = captureBuild(dir)
+    assert.ok(captured.files >= 40, `覆盖数应接近真实模块数，实际只有 ${captured.files}`)
+    for (const rel of ['idem.js', 'api.js', 'lock.js', 'decay-sweep.js', 'subjects.js', 'chain-render.js']) {
+      const f = path.join(dir, rel)
+      assert.ok(fs.existsSync(f), `夹具里应有 ${rel}`)
+      const orig = fs.readFileSync(f, 'utf-8')
+      fs.writeFileSync(f, `${orig}\n// build-identity 回归标记\n`, 'utf-8')
+      assert.equal(buildIdentity(dir, captured).stale, true, `⛔ 改了 ${rel} 却没判 stale`)
+      fs.writeFileSync(f, orig, 'utf-8')
+    }
+    assert.equal(buildIdentity(dir, captured).stale, false, '⛔ 没改却判 stale：哈希不稳定')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
