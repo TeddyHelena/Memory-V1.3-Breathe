@@ -26,7 +26,7 @@
     "build:host": "tsc -p tsconfig.json",
     "build:client": "tsc -p tsconfig.client.types.json && tsdown",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "verify": "npm run build && npm run typecheck && npm test && npm run scan:dead && npm run check-doc-refs -- --glob \"docs/*.md\"",
     "watch": "tsdown --watch",
     "scan:dead": "node scripts/dead-exports.mjs",
