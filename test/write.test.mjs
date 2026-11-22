@@ -1338,3 +1338,24 @@ test('summary 兜底：按码点截断，不许切断 emoji 代理对', () => {
     assert.equal(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(summary), false, `summary 出现孤立低代理项`)
   } finally { cleanup() }
 })
+
+// ── 【2026-11-22 · Teddy 拍】搬层不改 `updated` ─────────────────────────────
+// 语义：`updated` = **内容**最后一次被修改，不是"这个文件最后一次被写过"。
+// 修前 `relocateFields()` 写 `updated: today()` ⇒ 自动衰减归档把 10 月的老条目
+// 刷成"今天写的"（实测 11-22 的 p10/p27/p30/l75），面板上看起来像新写入。
+test('搬层不改 updated，只留 operator（更新日期不许被搬迁伪造）', () => {
+  const { root, writer, cleanup } = makeContainer()
+  try {
+    const out = writer.relocate('l01', 'archive', { operator: 'tester' })
+    assert.equal(out.ok, true, `relocate 应成功：${JSON.stringify(out)}`)
+    const c = new MemoryContainer(root)
+    c.load({ verify: false })
+    const meta = c.entryMeta('l01')
+    assert.equal(meta?.layer, 'archive', '层要真的搬过去')
+    assert.equal(meta?.updated, '2026-09-01', '⛔ 索引里的 updated 不许被搬迁刷成今天')
+    assert.equal(meta?.operator, 'tester', 'operator 仍要留痕（谁搬的）')
+    const doc = c.readEntry('l01')
+    assert.equal(doc?.frontmatter?.updated, '2026-09-01', '⛔ 文件里的 updated 也不许改')
+    assert.equal(doc?.frontmatter?.layer, 'archive', '文件里的层要跟着走')
+  } finally { cleanup() }
+})
