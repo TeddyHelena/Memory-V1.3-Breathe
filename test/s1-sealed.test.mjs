@@ -759,3 +759,49 @@ test('P8 回滚：unconfirm 把 auto 转正条目退回 pending', async () => {
     cleanup()
   }
 })
+
+// ── 【D9 补测 · 2026-11-22】P8 与判重吸收的边界：跨会话同文**不吸收**、旧候选不被顺手转正 ──
+// 原始洞（l94 记录）："判重吸收转旧候选" —— 会话 B 的同文 propose 若吸收到会话 A 的旧候选，
+// 再顺手把 **A 的** 候选项转成正式记忆，等于"别人写的东西由另一个会话批准"。
+// 2026-11-22 实测：当前构建下这条路径**走不到**（B 落成独立候选 p02，没有吸收 p01）。
+// 所以这条用例守的是**可观察的不变量**，不是复现那个洞：
+//   ① 跨会话同文各自独立成候选（不互相吸收）；
+//   ② 无链归属的候选保持 pending，不被另一次调用顺手批准。
+test('P8 边界：跨会话同文不互相吸收，且旧候选不被顺手转正', async () => {
+  const { root, cleanup } = emptyLibrary()
+  let tools
+  try {
+    tools = boot(root, { autoPromote: true })
+    const propose = tools.find((t) => t.name === 'memory_propose')
+    assert.ok(propose)
+    // 会话 A：无链归属 ⇒ 按规则留 pending
+    const a = await propose.execute(
+      { content: '判重吸收卫兵探针。', title: 'p8-absorb', memory_type: 'experience', source_message: 'a1' },
+      { agent: { session: { id: 'sess-ABS-A' } } },
+    )
+    assert.equal(a.ok, true)
+    assert.equal(a.layer, 'pending', 'A 的候选无链归属 ⇒ 必须留 pending')
+    // 会话 B：同内容 + 有归属
+    const b = await propose.execute(
+      { content: '判重吸收卫兵探针。', title: 'p8-absorb', memory_type: 'experience', about: ['P8-ABS'], source_message: 'b1' },
+      { agent: { session: { id: 'sess-ABS-B' } } },
+    )
+    assert.equal(b.ok, true)
+    const { MemoryContainer } = await import('../lib/container.js')
+    const c = new MemoryContainer(root)
+    c.load({ verify: false })
+    // ① 跨会话同文不互相吸收
+    assert.notEqual(b.id, a.id, '⛔ 跨会话同文不许被吸收成同一条（吸收=把别人的记录算到自己头上）')
+    // ② A 的候选仍是 pending —— B 的调用不许替 A 批准
+    assert.equal(c.entryMeta(a.id)?.layer, 'pending', '⛔ 旧候选不许被另一次调用顺手转正')
+    // ③ 负向：B 自己的候选若满足链归属，应当转正（证明这套夹具不是"什么都不转正"的假绿）
+    const promoted = await propose.execute(
+      { content: '判重吸收对照探针。', title: 'p8-absorb-2', memory_type: 'experience', about: ['P8-ABS-2'], source_message: 'b2' },
+      { agent: { session: { id: 'sess-ABS-B' } } },
+    )
+    assert.equal(promoted.layer, 'longterm', '有归属的候选必须能自动转正（否则上面的断言没有意义）')
+  } finally {
+    for (const d of tools?.__disposers ?? []) { try { d?.() } catch {} }
+    cleanup()
+  }
+})
