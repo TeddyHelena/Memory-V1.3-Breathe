@@ -156,7 +156,16 @@ if (window.__MEMORY_CHAIN__ && !(window.__MEMORY_CHAINS__ && window.__MEMORY_CHA
     var url = String(input && input.url ? input.url : input);
     if(url.indexOf('/api/memory/') < 0) return of(input, init);
     return of(input, init).then(function(r){
-      if(!r.ok) bar('接口失败 HTTP ' + r.status + '：' + url.replace(location.origin,''));
+      if(!r.ok){
+        bar('接口失败 HTTP ' + r.status + '：' + url.replace(location.origin,''));
+      } else {
+        /* 200 但 body 不是合法 JSON（坏响应/被中间件改写）——r.json() 会在调用方抛，
+           那条路径没有任何人接 ⇒ 必须在这里也报出来。用 clone() 旁路校验，不动原流。 */
+        var ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+        if(ct.indexOf('json') >= 0){
+          try{ r.clone().text().then(function(t){ try{ JSON.parse(t) }catch(e){ bar('接口返回的不是合法 JSON：' + url.replace(location.origin,'')) } }, function(){}) }catch(e){}
+        }
+      }
       return r;
     }, function(e){
       bar('接口不可达：' + url.replace(location.origin,''));
