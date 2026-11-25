@@ -37,7 +37,7 @@ export function buildExactUiHtml(opts: {
     for (const [id, mode] of r.map) tiers[id] = mode === 'summary' ? 'snapshot' : mode === 'title' ? 'outline' : mode === 'none' ? 'forgotten' : 'full'
   } catch { /* no tiers */ }
   const chainData = { subjects: subjects.list(), entrySessions: Object.fromEntries(entries.filter((e) => e.session).map((e) => [e.id, e.session])) }
-  const data = { _note: '真实容器 · exact UI', captured: new Date().toISOString(), total: entries.length, hot_order: idx.hot_order, entries, links }
+  const data = { _note: '真实容器 · exact UI', captured: new Date().toISOString(), total: entries.length, hot_order: idx.hot_order, entries, links, onboardingNeeded: opts.onboardingNeeded }
   const chainRegistry = chainStore ? { available: true, chains: chainStore.list() } : { available: false, chains: [], error: chainUnavailableReason || '链注册表不可用；为避免猜测，当前不展示未经验证的链分组。' }
 
 const CHAIN_OVERRIDE = `

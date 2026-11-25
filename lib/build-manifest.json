@@ -33,6 +33,7 @@
     "llm.js",
     "lock.js",
     "onboarding.js",
+    "persona-seed.js",
     "persona.js",
     "pins.js",
     "policy.js",
