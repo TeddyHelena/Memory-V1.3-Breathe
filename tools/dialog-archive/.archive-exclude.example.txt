@@ -1,0 +1,8 @@
+# 对话归档排除名单 —— 格式示例（真正的名单不进仓，属本地数据）
+#
+# 线上位置：~/Library/Application Support/helena-persona-loop/.archive-exclude.txt
+# 命中 = 不写 raw、不写 transcript、也不记 state；
+# 把某行删掉后，下一轮归档会补档（不是永久黑洞）。
+# 一行一个 sessionId，# 开头是注释。
+#
+# session-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx  ← 换成真实 ID
