@@ -58,16 +58,27 @@ function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
     let size = 0
+    let settled = false
     req.on('data', (chunk: Buffer) => {
+      if (settled) return
       size += chunk.length
       if (size > 512 * 1024) {
-        reject(new Error('body too large'))
-        req.destroy()
+        settled = true
+        chunks.length = 0
+        const err = Object.assign(new Error('body too large'), { code: 'BODY_TOO_LARGE' })
+        // ⛔ 这里**不许** req.destroy()（2026-11-25 修）。
+        //   掐断连接后浏览器 fetch 只能看到网络错误 ⇒ 页面顶上弹"接口不可达"，
+        //   真正的原因（body 超过 512KB）一个字都传不回去。头像那条路就是这么坏的：
+        //   手机照片几 MB，base64 后必然超限，用户只看到"改不了"。
+        //   留着连接，让调用方把 413 和原因写回去。
+        reject(err)
         return
       }
       chunks.push(chunk)
     })
     req.on('end', () => {
+      if (settled) return
+      settled = true
       const raw = Buffer.concat(chunks).toString('utf-8')
       if (!raw) {
         resolve({})
@@ -79,7 +90,11 @@ function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
         reject(new Error('invalid json body'))
       }
     })
-    req.on('error', reject)
+    req.on('error', (error) => {
+      if (settled) return
+      settled = true
+      reject(error)
+    })
   })
 }
 
@@ -359,9 +374,20 @@ export function createMemoryApi(container: MemoryContainer, opts: {
         method: 'PUT',
         path: '/identity',
         handler: async (req, res) => {
-          const body = await readJsonBody(req)
-          const profile = writeIdentity(root, body ?? {})
-          sendJson(res, 200, { ok: true, data: profile })
+          try {
+            const body = await readJsonBody(req)
+            const profile = writeIdentity(root, body ?? {})
+            sendJson(res, 200, { ok: true, data: profile })
+          } catch (error) {
+            const tooLarge = (error as { code?: string } | null)?.code === 'BODY_TOO_LARGE'
+            // 413 而不是 500：客户端据此说人话（"图太大"），而不是"接口挂了"
+            sendJson(res, tooLarge ? 413 : 400, {
+              ok: false,
+              error: tooLarge
+                ? '身份档案超过 512KB 上限（头像请先压到 384px 以内再传）'
+                : (error instanceof Error ? error.message : 'identity failed'),
+            })
+          }
         },
       })
     }
