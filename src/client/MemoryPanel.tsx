@@ -619,7 +619,7 @@ export function MemoryPanel({ list, graph: graphApi, tiers: tiersApi, chain: cha
                 <option value='forgotten'>已遗忘</option>
               </select>
               <select value={fDecay} onChange={(e) => setFDecay(e.target.value)} className='mc-ctrl' style={ctrlStyle}>
-                <option value='all'>全部衰减</option>
+                <option value='all'>全部遗忘速度</option>
                 <option value='core'>核心（几乎不衰）</option>
                 <option value='recent'>常规</option>
                 <option value='process'>快衰</option>
@@ -632,7 +632,7 @@ export function MemoryPanel({ list, graph: graphApi, tiers: tiersApi, chain: cha
                 <option value='a'>归档（a*）</option>
               </select>
               <select value={fTier} onChange={(e) => setFTier(e.target.value)} className='mc-ctrl' style={ctrlStyle}>
-                <option value='all'>全部档位</option>
+                <option value='all'>全部完整度</option>
                 <option value='full'>完整</option>
                 <option value='snapshot'>快照</option>
                 <option value='outline'>轮廓</option>

@@ -112,7 +112,7 @@ export function ChainLens({ entries, hotOrder, tiers, chain, onOpen }: ChainLens
       {/* 根「我」 */}
       <div style={{ ...card, padding: '13px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 9 }}>
-          <b style={{ fontSize: 13 }}>根「我」</b>
+          <b style={{ fontSize: 13 }}>底层人格</b>
           <span style={{ fontSize: 11.5, color: T.text2 }}>{hot.length} 条人格锚点 · 一条链，分 {hotGroups.length} 个侧面 · H = ∞ 不衰减</span>
           <span style={{ marginLeft: 'auto', fontSize: 11, color: T.text2 }}>不是 Subject 链上的一环，和下面分开看</span>
         </div>

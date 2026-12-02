@@ -52,17 +52,17 @@ function build(root, chainStore) {
   })
 }
 
-test('chain UI loads registry through GET /chains and includes create, audit, rename/delete and drawer selector', () => {
+test('chain UI loads registry through GET /chains and includes create, rename/delete and drawer selector (audit entries removed)', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'breathe-chains-ui-'))
   try {
     const html = build(root, new ChainStore(root))
     assert.match(html, /window\.__MEMORY_CHAINS__ = \{"available":true/)
     assert.match(html, /loadChains: async \(\) => .*\/chains\?ts=/)
     assert.match(html, /id="chain-create"/)
-    assert.match(html, /id="chain-audit-all"/)
+    assert.doesNotMatch(html, /id="chain-audit-all"/)
     assert.match(html, /data-chain-rename=/)
     assert.match(html, /data-chain-delete=/)
-    assert.match(html, /data-chain-audit=/)
+    assert.doesNotMatch(html, /data-chain-audit=/)
     assert.match(html, /id="d-chain"/)
     assert.match(html, /function applyChainSelectionToDraft/)
     assert.match(html, /if \(typeof applyChainSelectionToDraft === 'function'\) applyChainSelectionToDraft\(\);/)
