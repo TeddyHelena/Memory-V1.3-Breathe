@@ -151,13 +151,17 @@ test('P0-2 链级判据：status≠active 的条目被 inactive 护栏挡住，�
     conversations: [{ convId: 'c-x', lastGrownDay: 0 }],
     entries: [
       { id: 'live', layer: 'longterm', status: 'active', delivered: 3, convId: 'c-x' },
-      { id: 'tomb', layer: 'longterm', status: 'expired', delivered: 3, convId: 'c-x' },
+      { id: 'tomb', layer: 'longterm', status: 'expired', delivered: 3, convId: 'c-x', wiped: true },
       { id: 'old', layer: 'longterm', status: 'superseded', delivered: 3, convId: 'c-x' },
     ],
   })
   const byId = Object.fromEntries(plan.tiers.map((r) => [r.id, r]))
   assert.equal(byId.tomb.guarded, 'inactive')
   assert.equal(byId.old.guarded, 'inactive')
+  // 【2026-12-02】档位分开说：墓碑正文已抹 ⇒ 遗忘；已取代但内容还在 ⇒ 完整。
+  // 修前非 active 一律 full ⇒ 墓碑在 /tiers 里显示「完整」，与「已删除」自相矛盾。
+  assert.equal(byId.tomb.tier, 'forget', '墓碑的档位必须如实是遗忘')
+  assert.equal(byId.old.tier, 'full', '已取代但内容仍在 ⇒ 档位仍是完整')
   assert.deepEqual(plan.moves.map((m) => m.id), ['live'], '只有 active 的条目能进 moves')
 
   const decay = chainPlanToDecayPlan(plan)

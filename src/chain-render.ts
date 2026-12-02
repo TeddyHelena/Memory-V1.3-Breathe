@@ -16,6 +16,7 @@ import { planDecaySweep, sweepEntries } from './decay.js'
 import { loadPins } from './pins.js'
 import type { TierMode } from './persona.js'
 import { dayKey } from './day-boundary.js'
+import { isTombstone } from './tombstone.js'
 
 export function tierModeOf(tier: ChainPlan['tiers'][number]['tier']): TierMode {
   switch (tier) {
@@ -94,6 +95,8 @@ export function computeTierOverrides(
       id: meta.id,
       layer: meta.layer,
       status: meta.status,
+      // 【2026-12-02】墓碑在链级档位里如实是「遗忘」，不再借 `full` 当护栏副作用
+      wiped: isTombstone(meta),
       decayType: meta.decay_type,
       hot: (index.hot_order ?? []).includes(meta.id),
       delivered: delivered.get(meta.id),

@@ -11,8 +11,11 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
+import { EventEmitter } from 'node:events'
+
 import { MemoryContainer } from '../lib/container.js'
 import { buildExactUiHtml } from '../lib/ui-html.js'
+import { createMemoryApi } from '../lib/api.js'
 
 function buildRoot() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'breathe-tombstone-ui-'))
@@ -63,5 +66,42 @@ test('墓碑不进面板 DATA：条目、计数、连线都不许出现', () => 
     // 后台留档：文件还在、索引还在 —— 面板不展示 ≠ 数据被删
     assert.ok(fs.existsSync(path.join(root, 'longterm', 'l60.md')), '墓碑文件必须留在盘上')
     assert.ok(container.getIndex().entries.some((e) => e.id === 'l60'), '索引里必须留着墓碑元数据')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+
+async function request(handler, method, url) {
+  const req = new EventEmitter()
+  req.method = method
+  req.url = url
+  req.headers = { host: '127.0.0.1:50761' }
+  let status = 0
+  let payload = ''
+  const res = { writeHead(code) { status = code }, end(value) { payload = value ?? '' } }
+  handler(req, res)
+  req.emit('end')
+  await new Promise((resolve) => setImmediate(resolve))
+  return { status, body: JSON.parse(payload) }
+}
+
+test('默认接口同样不吐墓碑；?includeTombstones=1 才给全量（审计/排障用）', async () => {
+  const { root, container } = buildRoot()
+  try {
+    const { handler } = createMemoryApi(container, { prefix: '/api/memory', allowEdit: false })
+    const listed = await request(handler, 'GET', '/api/memory/list')
+    assert.equal(listed.status, 200)
+    assert.equal(listed.body.data.entry_count, 2, '默认 /list 不含墓碑')
+    assert.deepEqual(listed.body.data.entries.map((e) => e.id), ['h01', 'l01'])
+
+    const all = await request(handler, 'GET', '/api/memory/list?includeTombstones=1')
+    assert.equal(all.body.data.entry_count, 3, '显式参数才给全量')
+    assert.ok(all.body.data.entries.some((e) => e.id === 'l60'))
+
+    const graph = await request(handler, 'GET', '/api/memory/graph')
+    assert.equal(graph.status, 200)
+    assert.ok(!graph.body.data.nodes.some((n) => n.id === 'l60'), '默认 /graph 不含墓碑节点')
+
+    const graphAll = await request(handler, 'GET', '/api/memory/graph?includeTombstones=1')
+    assert.ok(graphAll.body.data.nodes.some((n) => n.id === 'l60'), '显式参数才把墓碑节点放回图')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })

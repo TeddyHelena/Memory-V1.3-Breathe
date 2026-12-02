@@ -22,6 +22,12 @@ export interface ChainEntryInput {
    */
   status?: string
   decayType?: string
+  /**
+   * 【2026-12-02】内容已被墓碑流程抹掉（只剩元数据）。
+   * 档位要如实说「遗忘」—— 修前非 active 一律判 `full`，于是墓碑在 `/tiers` 里显示「完整」，
+   * 与「已删除：仅保留元数据」自相矛盾（Ryan 截图那张绿标即此）。
+   */
+  wiped?: boolean
   /** 投递次数（from injection-ledger）；undefined = 未知，按“未投递”保守处理 */
   delivered?: number
   hot?: boolean
@@ -145,7 +151,12 @@ export function planChainSweep(input: ChainPlanInput): ChainPlan {
     else if (e.decayType === 'core') { tier = 'full'; guarded = 'core' }
     // 【P0-2 修复 · 2026-10-19】非 active 一律不参与遗忘（墓碑/已替代/过期）。
     // 旧判据 decay.ts 本来就有这道护栏；链级判据漏了 ⇒ 墓碑进 moves ⇒ relocate 抛错。
-    else if (e.status !== undefined && e.status !== 'active') { tier = 'full'; guarded = 'inactive' }
+    // 【2026-12-02】护栏照旧，档位分开说：墓碑正文已抹 ⇒ 如实判「遗忘」；
+    // 已取代/过期但内容还在 ⇒ 仍是「完整」（"档位"问的是"还能读到多少"）。
+    else if (e.status !== undefined && e.status !== 'active') {
+      tier = e.wiped === true ? 'forget' : 'full'
+      guarded = 'inactive'
+    }
     else if (!input.rendering && e.hot) { tier = 'full'; guarded = 'hot' }
     else if (!input.rendering && (e.delivered === undefined || e.delivered <= 0)) { tier = 'full'; guarded = 'never-delivered' }
     else if (age === null) { tier = 'full'; guarded = 'no-session' }

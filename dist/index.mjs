@@ -6102,6 +6102,27 @@ var ChainStore = class {
 		}
 	}
 };
+// src/tombstone.ts
+/**
+* 墓碑口径（唯一实现，宿主与渲染层共用）。
+*
+* 墓碑 = `memory_forget` 的 tombstone 模式产物：正文/摘要被抹、标题换成
+* `[已遗忘] <日期> <id>` 的中性标识，**只为审计留元数据**，不是一条还能读的记忆。
+*
+* 判据二选一即可（`title` 前缀 / `summary` 哨兵）——只认其中一条，
+* 就会在「只修了数据的一半」时漏判，这类漏判在 2026-10-19 的渲染层修过一次。
+*
+* ⚠️ 判据**不看 status**：`l2-contract` 规定「判到期」只准走 `temporalState`，
+* 而墓碑认的是「抹除痕迹」不是「日期状态」—— 摘要哨兵本来也只会出现在墓碑上。
+*
+* ⛔ 本文件不依赖任何宿主 API：宿主（`ui-html.ts`）与浏览器半身（`client/entry-text.ts`）
+* 都 import 它，保证两边对「什么算墓碑」只有一个答案。
+*/
+function isTombstone(entry) {
+	if (!entry) return false;
+	if (/^\[已遗忘\]/.test(String(entry.title ?? ""))) return true;
+	return /（已删除：仅保留元数据）/.test(String(entry.summary ?? ""));
+}
 // src/api.ts
 /**
 * memory-container HTTP API（设置页「记忆」标签的数据通道）
@@ -6176,6 +6197,23 @@ function sendJson(res, status, body) {
 		"content-length": Buffer.byteLength(payload)
 	});
 	res.end(payload);
+}
+/**
+* 显式要求把墓碑也列出来（审计/排障用；**面板默认不展示**）。
+*
+* 为什么要有开关而不是一律过滤：墓碑是隐私删除后的元数据壳，面板不该看见；
+* 但审计脚本、排障、`clients` 对齐口径时需要能读到全量 —— `?includeTombstones=1`。
+* ⛔ 默认 false：漏传参数时得到的是「活条目」，不是「全部」——把错误暴露在审计侧，不在用户侧。
+*/
+function wantsTombstones(url) {
+	if (!url) return false;
+	const q = url.indexOf("?");
+	if (q < 0) return false;
+	try {
+		return new URLSearchParams(url.slice(q + 1)).get("includeTombstones") === "1";
+	} catch {
+		return false;
+	}
 }
 /** 解析 pathname（去掉 query） */
 function pathnameOf(url) {
@@ -6405,13 +6443,14 @@ function createMemoryApi(container, opts) {
 	routes.push({
 		method: "GET",
 		path: "/list",
-		handler: (_req, res) => {
+		handler: (req, res) => {
 			ensureFresh();
 			const index = container.getIndex();
-			const drifted = index.entries.filter((e) => listFallbackFields(e).length > 0);
+			const listed = wantsTombstones(req.url) ? index.entries : index.entries.filter((e) => !isTombstone(e));
+			const drifted = listed.filter((e) => listFallbackFields(e).length > 0);
 			const fileCache = /* @__PURE__ */ new Map();
 			for (const e of drifted) fileCache.set(e.id, container.readEntry(e.id));
-			const entries = index.entries.map((e) => {
+			const entries = listed.map((e) => {
 				const file = fileCache.get(e.id) ?? null;
 				const scope = e.scope ?? (file ? memoryScope(file.frontmatter) : "global");
 				const scopeId = e.scope_id ?? file?.frontmatter.scope_id;
@@ -6728,12 +6767,22 @@ function createMemoryApi(container, opts) {
 	routes.push({
 		method: "GET",
 		path: "/graph",
-		handler: (_req, res) => {
+		handler: (req, res) => {
 			ensureFresh();
 			try {
+				let graph = buildMemoryGraph(container);
+				if (!wantsTombstones(req.url)) {
+					const wiped = new Set(graph.nodes.filter((n) => isTombstone(n)).map((n) => n.id));
+					if (wiped.size) graph = {
+						...graph,
+						nodes: graph.nodes.filter((n) => !wiped.has(n.id)),
+						links: graph.links.filter((l) => !wiped.has(l.source) && !wiped.has(l.target)),
+						hot_order: graph.hot_order.filter((id) => !wiped.has(id))
+					};
+				}
 				sendJson(res, 200, {
 					ok: true,
-					data: buildMemoryGraph(container)
+					data: graph
 				});
 			} catch (error) {
 				sendJson(res, 500, {
@@ -8624,7 +8673,7 @@ function planChainSweep(input) {
 			tier = "full";
 			guarded = "core";
 		} else if (e.status !== void 0 && e.status !== "active") {
-			tier = "full";
+			tier = e.wiped === true ? "forget" : "full";
 			guarded = "inactive";
 		} else if (!input.rendering && e.hot) {
 			tier = "full";
@@ -8757,6 +8806,7 @@ function computeTierOverrides(container, subjects, ledger, H, theta, opts = {}) 
 			id: meta.id,
 			layer: meta.layer,
 			status: meta.status,
+			wiped: isTombstone(meta),
 			decayType: meta.decay_type,
 			hot: (index.hot_order ?? []).includes(meta.id),
 			delivered: delivered.get(meta.id),
@@ -8823,27 +8873,6 @@ function chainRenderBaselineOk(root) {
 		ok: true,
 		reason: "ok"
 	};
-}
-// src/tombstone.ts
-/**
-* 墓碑口径（唯一实现，宿主与渲染层共用）。
-*
-* 墓碑 = `memory_forget` 的 tombstone 模式产物：正文/摘要被抹、标题换成
-* `[已遗忘] <日期> <id>` 的中性标识，**只为审计留元数据**，不是一条还能读的记忆。
-*
-* 判据二选一即可（`title` 前缀 / `summary` 哨兵）——只认其中一条，
-* 就会在「只修了数据的一半」时漏判，这类漏判在 2026-10-19 的渲染层修过一次。
-*
-* ⚠️ 判据**不看 status**：`l2-contract` 规定「判到期」只准走 `temporalState`，
-* 而墓碑认的是「抹除痕迹」不是「日期状态」—— 摘要哨兵本来也只会出现在墓碑上。
-*
-* ⛔ 本文件不依赖任何宿主 API：宿主（`ui-html.ts`）与浏览器半身（`client/entry-text.ts`）
-* 都 import 它，保证两边对「什么算墓碑」只有一个答案。
-*/
-function isTombstone(entry) {
-	if (!entry) return false;
-	if (/^\[已遗忘\]/.test(String(entry.title ?? ""))) return true;
-	return /（已删除：仅保留元数据）/.test(String(entry.summary ?? ""));
 }
 // src/ui-html.ts
 /** 生成 exact 01-Memory.html（注入真实 DATA/tiers/token/bridge）；只读 UI 本体。 */

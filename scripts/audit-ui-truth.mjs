@@ -27,6 +27,12 @@ const get = async (p, opts) => {
 
 const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.json'), 'utf-8'))
 const raw = Array.isArray(idx.entries) ? idx.entries : Object.values(idx.entries ?? {})
+// 【2026-12-02】墓碑（隐私删除后只留元数据的壳）面板默认不展示 ⇒ 真值口径同步收窄：
+// 界面的数应当等于「活条目」，不是索引全量。审计要全量时显式带 ?includeTombstones=1。
+const isTomb = (e) => String(e.summary ?? '').includes('已删除：仅保留元数据') || String(e.title ?? '').startsWith('[已遗忘]')
+const tombed = raw.filter(isTomb)
+const live = raw.filter((e) => !isTomb(e))
+const allByApi = await get('/list?includeTombstones=1')
 const count = (arr, k, v) => arr.filter((e) => String(e[k] ?? '') === v).length
 
 const table = []
@@ -63,18 +69,19 @@ if (!decay) {
 }
 
 // ① 条数
-cmp('列表条数', list.entries.length, raw.length)
-cmp('进度条"活跃"', list.entries.filter((e) => (e.status ?? 'active') === 'active').length, count(raw, 'status', 'active') + raw.filter((e) => !e.status).length)
-cmp('进度条"已过期"', list.entries.filter((e) => e.status === 'expired').length, count(raw, 'status', 'expired'))
-cmp('进度条"已取代"', list.entries.filter((e) => e.status === 'superseded').length, count(raw, 'status', 'superseded'))
+cmp('列表条数（不含墓碑）', list.entries.length, live.length, `索引 ${raw.length} 条里有 ${tombed.length} 条墓碑`)
+cmp('审计口 /list 全量', allByApi.entries.length, raw.length, 'includeTombstones=1 必须能取回全量（后台留档）')
+cmp('进度条"活跃"', list.entries.filter((e) => (e.status ?? 'active') === 'active').length, count(live, 'status', 'active') + live.filter((e) => !e.status).length)
+cmp('进度条"已过期"', list.entries.filter((e) => e.status === 'expired').length, count(live, 'status', 'expired'))
+cmp('进度条"已取代"', list.entries.filter((e) => e.status === 'superseded').length, count(live, 'status', 'superseded'))
 
 // ② 层统计（左下图例 + 筛选下拉）
 for (const layer of ['hot', 'longterm', 'archive', 'pending']) {
-  cmp(`层统计 ${layer}`, list.entries.filter((e) => e.layer === layer).length, count(raw, 'layer', layer))
+  cmp(`层统计 ${layer}`, list.entries.filter((e) => e.layer === layer).length, count(live, 'layer', layer))
 }
 // ③ 衰减统计
 for (const d of ['core', 'recent', 'process']) {
-  cmp(`衰减统计 ${d}`, list.entries.filter((e) => e.decay_type === d).length, count(raw, 'decay_type', d))
+  cmp(`衰减统计 ${d}`, list.entries.filter((e) => e.decay_type === d).length, count(live, 'decay_type', d))
 }
 // ④ 球的节点/连线
 const inGraph = list.entries.filter((e) => e.layer !== 'pending').length

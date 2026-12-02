@@ -33,6 +33,7 @@ import { makeRevisionProbe } from './hot-invalidation.js'
 import type { MemoryScopeContext } from './types.js'
 import type { MemoryWriter } from './writer.js'
 import { ChainRegistryError, type ChainStore } from './chains.js'
+import { isTombstone } from './tombstone.js'
 
 /** 统一的 JSON 响应体 */
 interface ApiResponse<T = unknown> {
@@ -106,6 +107,20 @@ function sendJson(res: ServerResponse, status: number, body: ApiResponse): void 
     'content-length': Buffer.byteLength(payload),
   })
   res.end(payload)
+}
+
+/**
+ * 显式要求把墓碑也列出来（审计/排障用；**面板默认不展示**）。
+ *
+ * 为什么要有开关而不是一律过滤：墓碑是隐私删除后的元数据壳，面板不该看见；
+ * 但审计脚本、排障、`clients` 对齐口径时需要能读到全量 —— `?includeTombstones=1`。
+ * ⛔ 默认 false：漏传参数时得到的是「活条目」，不是「全部」——把错误暴露在审计侧，不在用户侧。
+ */
+function wantsTombstones(url: string | undefined): boolean {
+  if (!url) return false
+  const q = url.indexOf('?')
+  if (q < 0) return false
+  try { return new URLSearchParams(url.slice(q + 1)).get('includeTombstones') === '1' } catch { return false }
 }
 
 /** 解析 pathname（去掉 query） */
@@ -402,7 +417,7 @@ export function createMemoryApi(container: MemoryContainer, opts: {
   routes.push({
     method: 'GET',
     path: '/list',
-    handler: (_req, res) => {
+    handler: (req, res) => {
       ensureFresh()   // 【H3】盘上变了先重载再答（l57 那类"拿旧索引应答"的根因）
       const index = container.getIndex()
       // ── 元数据化（压测评审清单 #2）────────────────────────────
@@ -414,12 +429,15 @@ export function createMemoryApi(container: MemoryContainer, opts: {
       // （`scope === undefined || status === undefined`）—— 加字段时没人记得改这里，
       // 于是新字段的漂移从"有兜底"变成"无兜底"，而**代码里看不出这个区别**。
       // 现在：`listFallbackFields()` 按契约声明算，缺哪些就补哪些。
-      const drifted = index.entries.filter((e) => listFallbackFields(e as unknown as Record<string, unknown>).length > 0)
+      // 【2026-12-02 作者拍板】墓碑（隐私删除后只留元数据的壳）后台留档、面板不展示。
+      // 这里与 `/ui` 的 DATA 同一口径；显式 `?includeTombstones=1` 才给全量（审计/排障用）。
+      const listed = wantsTombstones(req.url) ? index.entries : index.entries.filter((e) => !isTombstone(e))
+      const drifted = listed.filter((e) => listFallbackFields(e as unknown as Record<string, unknown>).length > 0)
       // 只读真正缺字段的那些，且每条最多读一次
       const fileCache = new Map<string, ReturnType<typeof container.readEntry>>()
       for (const e of drifted) fileCache.set(e.id, container.readEntry(e.id))
 
-      const entries = index.entries.map((e) => {
+      const entries = listed.map((e) => {
         const file = fileCache.get(e.id) ?? null
         // scope 优先取索引；索引缺失时用文件回退（旧条目）
         const scope = e.scope ?? (file ? memoryScope(file.frontmatter) : 'global')
@@ -695,10 +713,22 @@ export function createMemoryApi(container: MemoryContainer, opts: {
   routes.push({
     method: 'GET',
     path: '/graph',
-    handler: (_req, res) => {
+    handler: (req, res) => {
       ensureFresh()   // 【H3】盘上索引变了先重载再答
       try {
-        const graph = buildMemoryGraph(container)
+        let graph = buildMemoryGraph(container)
+        // 与 /list 同一口径：墓碑不进图（它的连线一并剪掉）。审计要全量走 ?includeTombstones=1。
+        if (!wantsTombstones(req.url)) {
+          const wiped = new Set(graph.nodes.filter((n) => isTombstone(n)).map((n) => n.id))
+          if (wiped.size) {
+            graph = {
+              ...graph,
+              nodes: graph.nodes.filter((n) => !wiped.has(n.id)),
+              links: graph.links.filter((l) => !wiped.has(l.source) && !wiped.has(l.target)),
+              hot_order: graph.hot_order.filter((id) => !wiped.has(id)),
+            }
+          }
+        }
         sendJson(res, 200, { ok: true, data: graph })
       } catch (error) {
         sendJson(res, 500, {
