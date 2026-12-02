@@ -43,6 +43,7 @@ import { appendEvent } from './event-log.js'
 import { noteInjection, recordLlmReceipt, recordLlmUsage } from './llm-receipts.js'
 import { computeTierOverrides, chainRenderBaselineOk } from './chain-render.js'
 import { buildExactUiHtml } from './ui-html.js'
+import { repairPersonaSeed } from './persona-seed.js'
 import { ChainStore } from './chains.js'
 import { emptyDecayPlan, planPublicationBatch } from './publication.js'
 import { loadPins, setPin } from './pins.js'
@@ -1039,6 +1040,23 @@ function apply(ctx: any, config: any) {
     },
     onWrite: () => invalidateHotCache(),
   })
+
+  /**
+   * ── 【2026-12-02】首装补种（只补一次）：认识一下的配置必须真的进 hot 层 ─────────
+   *
+   * 1124 的老 bug：线上面板走 iframe HTML，向导只调 `PUT /identity`，**从不调** `POST /onboarding`
+   * ⇒ 种锚点的唯一触发点从未执行，这批用户 hot 层一条都没有。
+   * 新装已在 `PUT /identity` 收尾；升级过来的老用户不会再保存身份，只能启动时补一次。
+   * ⛔ 只加不删；有补种标记就跳过；hot 非空跳过；⚠️ 永不抛到启动路径。
+   */
+  if (config.containerRoot) {
+    try {
+      const seeded = repairPersonaSeed({ container, writer, identity: readIdentity(config.containerRoot) })
+      if (seeded.seeded) logger.info(`[persona-seed] 首装补种 ${seeded.ids?.length ?? 0} 条 hot 锚点（1124 修复）`)
+    } catch (e) {
+      logger.warn(`[persona-seed] 启动补种失败（不影响启动）：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
 
   /**
    * ── 【P0-1 / P0-2 / P0-4 · 2026-10-18】宿主写入上下文（唯一口径）────────────

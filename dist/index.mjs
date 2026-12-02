@@ -5342,6 +5342,16 @@ function markOnboarded(root, currentVersion, at = /* @__PURE__ */ new Date()) {
 	};
 }
 // src/persona-seed.ts
+/**
+* 首次安装的 hot 人格锚点种子（「认识一下」完成后写入）
+*
+* 背景（2026-11-24）：引导收集了 identity 的 20+ 字段，但代码里**没有任何一条**
+* 把这些字段变成记忆条目 —— 新用户 hot 层恒为 0，球上只有蓝点（长期层）。
+* 我们自己的 h01–h09 是历史手工写的，发行版没有对应逻辑。
+*
+* ⛔ 只在**空容器**上种：已有任何条目就跳过，绝不覆盖用户数据。
+* ⛔ 幂等：同一次安装重复调用只种一次。
+*/
 const ANCHOR_TAGS = ["人格锚点", "Breathe"];
 function pick(f, keys, fallback) {
 	for (const k of keys) {
@@ -5429,9 +5439,9 @@ function buildHotAnchors(fields = {}) {
 */
 function seedHotAnchors(deps) {
 	const { container, writer, identity } = deps;
-	if ((container.getIndex().entries || []).length > 0) return {
+	if ((container.getIndex().hot_order ?? []).length > 0) return {
 		seeded: false,
-		reason: "container-not-empty"
+		reason: "hot-not-empty"
 	};
 	if (!writer || typeof writer.seedHotAnchor !== "function") return {
 		seeded: false,
@@ -5463,6 +5473,45 @@ function seedHotAnchors(deps) {
 	return {
 		seeded: true,
 		ids
+	};
+}
+/** 补种标记：⛔ 只补一次。用户以后自己删光 hot，也不许每次启动又长回来。 */
+const SEED_MARKER = ".persona-seeded.json";
+/**
+* 【2026-12-02】启动补种 —— 修「已经装过 1124 的用户」。
+*
+* 1124 里线上面板走 iframe HTML：向导只调 `PUT /identity`，从不调 `POST /onboarding`，
+* 而种锚点的唯一触发点就在后者 ⇒ 这批用户的 hot 层**一条锚点都没有**。
+* 新装已经在 `PUT /identity` 里收尾；升级过来的老用户没人再会保存一次身份，
+* 所以启动时补一次：
+*   · 没有补种标记（只跑一次，不是每次启动都种）；
+*   · 身份配过（name / callName 至少一个非空）；
+*   · hot 层为空（`seedHotAnchors` 自己判，已有锚点一律跳过）。
+* 成功才落标记；hot 非空/身份空都不落 —— 那不是"补过"，是"本来就不该种"。
+*/
+function repairPersonaSeed(deps) {
+	const { container, identity } = deps;
+	const root = container.root;
+	if (fs.existsSync(path.join(root, SEED_MARKER))) return {
+		seeded: false,
+		reason: "already-marked"
+	};
+	const fields = identity?.fields ?? {};
+	if (!["name", "callName"].some((k) => String(fields[k] ?? "").trim().length > 0)) return {
+		seeded: false,
+		reason: "identity-empty"
+	};
+	const out = seedHotAnchors(deps);
+	if (out.seeded) try {
+		fs.writeFileSync(path.join(root, SEED_MARKER), JSON.stringify({
+			at: (/* @__PURE__ */ new Date()).toISOString(),
+			ids: out.ids ?? []
+		}, null, 2) + "\n");
+	} catch {}
+	return {
+		seeded: out.seeded,
+		reason: out.reason,
+		ids: out.ids
 	};
 }
 // src/identity.ts
@@ -6426,9 +6475,37 @@ function createMemoryApi(container, opts) {
 			handler: async (req, res) => {
 				try {
 					const body = await readJsonBody(req);
+					const profile = writeIdentity(root, body ?? {});
+					/**
+					* 【2026-12-02 修 · 首装配置没进 hot 层（大问题）】
+					*
+					* 面板里的「认识一下」最后一步就是这条 `PUT /identity` ——
+					* 它**从不调 `POST /onboarding`**（那条路由是 React 老半身的路径，线上面板走 iframe HTML，
+					* 见 `ui-html.ts` 的 bridge：只暴露 `identity()` / `suggest()`，没有 markOnboarded）。
+					* 后果：1124 的首装用户，身份写进了 `identity/profile.json`，
+					* **hot 层一条锚点都没有** —— 配置等于没生效。
+					*
+					* 修法：把「首装收尾」挂在身份保存上，两步都幂等：
+					*   ① 记下"这个版本已经认识过"（否则服务端 needed 恒为 true，面板每次加载都弹向导）；
+					*   ② 容器为空才种 9 条 hot 锚点（`seedHotAnchors` 自己判空；已有数据一律跳过，绝不覆盖）。
+					* ⛔ 只认「用户真的填了东西」：name / callName 至少一个非空才收尾，空表单不算认识过。
+					* ⛔ 失败必须能看见：写日志，不许再出现「界面 200、实际没种」那种静默。
+					*/
+					try {
+						const fields = profile.fields ?? {};
+						const configured = ["name", "callName"].some((k) => String(fields[k] ?? "").trim().length > 0);
+						if (configured && opts.productVersion) markOnboarded(root, opts.productVersion);
+						if (configured) seedHotAnchors({
+							container,
+							writer: opts.writer,
+							identity: profile
+						});
+					} catch (error) {
+						opts.log?.warn?.(`[identity] 首装收尾失败（hot 锚点可能未写入）：${error instanceof Error ? error.message : String(error)}`);
+					}
 					sendJson(res, 200, {
 						ok: true,
-						data: writeIdentity(root, body ?? {})
+						data: profile
 					});
 				} catch (error) {
 					const tooLarge = error?.code === "BODY_TOO_LARGE";
@@ -13930,6 +14007,24 @@ function apply(ctx, config) {
 		},
 		onWrite: () => invalidateHotCache()
 	});
+	/**
+	* ── 【2026-12-02】首装补种（只补一次）：认识一下的配置必须真的进 hot 层 ─────────
+	*
+	* 1124 的老 bug：线上面板走 iframe HTML，向导只调 `PUT /identity`，**从不调** `POST /onboarding`
+	* ⇒ 种锚点的唯一触发点从未执行，这批用户 hot 层一条都没有。
+	* 新装已在 `PUT /identity` 收尾；升级过来的老用户不会再保存身份，只能启动时补一次。
+	* ⛔ 只加不删；有补种标记就跳过；hot 非空跳过；⚠️ 永不抛到启动路径。
+	*/
+	if (config.containerRoot) try {
+		const seeded = repairPersonaSeed({
+			container,
+			writer,
+			identity: readIdentity(config.containerRoot)
+		});
+		if (seeded.seeded) logger.info(`[persona-seed] 首装补种 ${seeded.ids?.length ?? 0} 条 hot 锚点（1124 修复）`);
+	} catch (e) {
+		logger.warn(`[persona-seed] 启动补种失败（不影响启动）：${e instanceof Error ? e.message : String(e)}`);
+	}
 	/**
 	* ── 【P0-1 / P0-2 / P0-4 · 2026-10-18】宿主写入上下文（唯一口径）────────────
 	* · 会话 id：优先 `exec.agent.session.id`（调用方上下文），退回进程级 `currentSessionId`；

@@ -27,4 +27,27 @@ export declare function seedHotAnchors(deps: {
     reason?: string;
     ids?: string[];
 };
+/**
+ * 【2026-12-02】启动补种 —— 修「已经装过 1124 的用户」。
+ *
+ * 1124 里线上面板走 iframe HTML：向导只调 `PUT /identity`，从不调 `POST /onboarding`，
+ * 而种锚点的唯一触发点就在后者 ⇒ 这批用户的 hot 层**一条锚点都没有**。
+ * 新装已经在 `PUT /identity` 里收尾；升级过来的老用户没人再会保存一次身份，
+ * 所以启动时补一次：
+ *   · 没有补种标记（只跑一次，不是每次启动都种）；
+ *   · 身份配过（name / callName 至少一个非空）；
+ *   · hot 层为空（`seedHotAnchors` 自己判，已有锚点一律跳过）。
+ * 成功才落标记；hot 非空/身份空都不落 —— 那不是"补过"，是"本来就不该种"。
+ */
+export declare function repairPersonaSeed(deps: {
+    container: MemoryContainer;
+    writer?: MemoryWriter;
+    identity?: {
+        fields?: IdentityFields;
+    };
+}): {
+    seeded: boolean;
+    reason?: string;
+    ids?: string[];
+};
 export {};

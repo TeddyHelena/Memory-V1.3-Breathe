@@ -3253,7 +3253,40 @@ function handoff(){
      ⇒ 没选新头像就**根本不带这个键**，让服务端保留原值。 */
   try {
     if (window.__MEMORY_BRIDGE__ && window.__MEMORY_BRIDGE__.identity) {
-      var _idp = { name:S.name, callName:S.user||'', gender:S.gender||'', relation:S.rel||'' };
+      /* 【2026-12-02 修 · 认识一下的配置没进 hot 层】（大问题，作者当场报的）
+         ⛔ 旧口径只送了 4 个字段（name/callName/gender/relation）——
+            向导问的 10 道题里，位置/说话/性子/怎么想/怎么共事/底线/四轴/成长
+            **一个都没落盘**。加上服务端只在 POST /onboarding 种锚点（线上面板从不调它），
+            结果就是：用户答完 10 题，hot 层还是空的。
+         ⇒ 这里做两件事：① 把向导的**每一题**映射成身份字段；② 交给服务端在 PUT /identity 里
+            收尾（记已认识 + hot 层为空时种 9 条锚点）。顺序不能反：先落身份，锚点才有内容。 */
+      var _optOf = function(list, key){ var hit=(list||[]).filter(function(o){return o.k===key})[0]; return hit||null; };
+      var _cardOf = function(list, key){ var o=_optOf(list,key); return o ? (o.card || o.t || o.b || '') : ''; };
+      var _cog = (S.cognition||[]).map(function(k){ return _cardOf(OPTS.cognition,k); }).filter(Boolean).join('；');
+      var _vals = (S.values||[]).map(function(k){ var o=_optOf(OPTS.values,k); return o ? o.t : ''; }).filter(Boolean).join('；');
+      var _cwPick = function(id, key){
+        var item=(OPTS.coWork||[]).filter(function(x){return x.id===id})[0];
+        if(!item || !key) return '';
+        var o = item.a.k===key ? item.a : (item.b.k===key ? item.b : null);
+        return o ? o.t : '';
+      };
+      var _idp = {
+        name:S.name, callName:S.user||'', gender:S.gender||'', relation:S.rel||'',
+        role:      _cardOf(OPTS.role, S.role),
+        tone:      _cardOf(OPTS.voice, S.voice),
+        traits:    _cardOf(OPTS.persona, S.persona),
+        thinking:  _cog,
+        teamwork1: _cwPick('gate', S.coWork && S.coWork.gate),
+        teamwork2: _cwPick('dissent', S.coWork && S.coWork.dissent),
+        teamwork3: _cwPick('banter', S.coWork && S.coWork.banter),
+        redlines:  _vals,
+        axisIE: S.axes && S.axes.IE || '',
+        axisNS: S.axes && S.axes.NS || '',
+        axisTF: S.axes && S.axes.TF || '',
+        axisJP: S.axes && S.axes.JP || '',
+        selfGrow: S.grow === 'on',
+      };
+      if (S.ban) _idp.notCallName = S.ban;
       if (S.avatar) _idp.avatar = S.avatar;
       window.__MEMORY_BRIDGE__.identity(_idp);
     }

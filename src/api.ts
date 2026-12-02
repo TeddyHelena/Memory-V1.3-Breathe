@@ -397,6 +397,29 @@ export function createMemoryApi(container: MemoryContainer, opts: {
           try {
             const body = await readJsonBody(req)
             const profile = writeIdentity(root, body ?? {})
+            /**
+             * 【2026-12-02 修 · 首装配置没进 hot 层（大问题）】
+             *
+             * 面板里的「认识一下」最后一步就是这条 `PUT /identity` ——
+             * 它**从不调 `POST /onboarding`**（那条路由是 React 老半身的路径，线上面板走 iframe HTML，
+             * 见 `ui-html.ts` 的 bridge：只暴露 `identity()` / `suggest()`，没有 markOnboarded）。
+             * 后果：1124 的首装用户，身份写进了 `identity/profile.json`，
+             * **hot 层一条锚点都没有** —— 配置等于没生效。
+             *
+             * 修法：把「首装收尾」挂在身份保存上，两步都幂等：
+             *   ① 记下"这个版本已经认识过"（否则服务端 needed 恒为 true，面板每次加载都弹向导）；
+             *   ② 容器为空才种 9 条 hot 锚点（`seedHotAnchors` 自己判空；已有数据一律跳过，绝不覆盖）。
+             * ⛔ 只认「用户真的填了东西」：name / callName 至少一个非空才收尾，空表单不算认识过。
+             * ⛔ 失败必须能看见：写日志，不许再出现「界面 200、实际没种」那种静默。
+             */
+            try {
+              const fields = (profile.fields ?? {}) as Record<string, unknown>
+              const configured = ['name', 'callName'].some((k) => String(fields[k] ?? '').trim().length > 0)
+              if (configured && opts.productVersion) markOnboarded(root, opts.productVersion)
+              if (configured) seedHotAnchors({ container, writer: opts.writer, identity: profile })
+            } catch (error) {
+              opts.log?.warn?.(`[identity] 首装收尾失败（hot 锚点可能未写入）：${error instanceof Error ? error.message : String(error)}`)
+            }
             sendJson(res, 200, { ok: true, data: profile })
           } catch (error) {
             const tooLarge = (error as { code?: string } | null)?.code === 'BODY_TOO_LARGE'
