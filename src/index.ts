@@ -2150,6 +2150,8 @@ output: {
           //   · containerRoot  —— `.onboarded` / `identity/profile.json` 的落点 + 修订探针的靶子
           productVersion: PRODUCT.productVersion,   // ← 唯一真源（见文件头 PRODUCT）
           containerRoot: config.containerRoot,
+          // 首装种锚点失败必须进宿主日志（⛔ 不许静默）——见 api.ts 的 opts.log 契约
+          log: logger,
           scopeContext,
           writer,
           token: apiToken,

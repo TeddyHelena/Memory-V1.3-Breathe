@@ -52,6 +52,7 @@
     "session-buffer.js",
     "subjects.js",
     "time-tool.js",
+    "tombstone.js",
     "truth-mark.js",
     "types.js",
     "ui-html.js",

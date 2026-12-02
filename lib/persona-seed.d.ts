@@ -8,30 +8,23 @@
  * ⛔ 只在**空容器**上种：已有任何条目就跳过，绝不覆盖用户数据。
  * ⛔ 幂等：同一次安装重复调用只种一次。
  */
-/** 由 identity 生成 9 条锚点（顺序即 hot_order 顺序） */
-export declare function buildHotAnchors(fields?: {}): {
-    title: string;
-    summary: any;
-    content: string;
-}[];
+import type { MemoryContainer } from './container.js';
+import type { MemoryWriter } from './writer.js';
+/** 引导收集来的身份字段（白名单在 identity.ts；这里只当键值袋用）。 */
+type IdentityFields = Record<string, unknown>;
 /**
  * 在空容器上种下 9 条 hot 锚点。
  * @returns {{seeded: boolean, reason?: string, ids?: string[]}}
  */
-export declare function seedHotAnchors({ container, writer, identity }: {
-    container: any;
-    writer: any;
-    identity: any;
+export declare function seedHotAnchors(deps: {
+    container: MemoryContainer;
+    writer?: MemoryWriter;
+    identity?: {
+        fields?: IdentityFields;
+    };
 }): {
     seeded: boolean;
-    reason: string;
-    ids?: undefined;
-} | {
-    seeded: boolean;
-    reason: string;
-    ids: any[];
-} | {
-    seeded: boolean;
-    ids: any[];
-    reason?: undefined;
+    reason?: string;
+    ids?: string[];
 };
+export {};

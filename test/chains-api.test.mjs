@@ -47,9 +47,15 @@ test('chain API lists, creates, renames, deletes and rolls back registry transac
   const { root, container, chainStore } = fixture()
   try {
     const { handler } = createMemoryApi(container, { prefix: '/api/memory', allowEdit: true, chainStore })
+    // 发行版默认链清空（2026-11-26）：首装 0 条，先建 Breathe 再看计数
+    const empty = await request(handler, 'GET', '/api/memory/chains')
+    assert.equal(empty.status, 200)
+    assert.equal(empty.body.data.chains.length, 0)
+    const seeded = await request(handler, 'POST', '/api/memory/chains', { name: 'Breathe', tag: 'Breathe' })
+    assert.equal(seeded.status, 201)
     const listed = await request(handler, 'GET', '/api/memory/chains')
     assert.equal(listed.status, 200)
-    assert.equal(listed.body.data.chains.length, 6)
+    assert.equal(listed.body.data.chains.length, 1)
     assert.equal(listed.body.data.chains.find((c) => c.name === 'Breathe').count, 1, '仅计入有 source_session 的非 hot 条目')
 
     const created = await request(handler, 'POST', '/api/memory/chains', { name: 'UI Test', tag: 'UITest' })

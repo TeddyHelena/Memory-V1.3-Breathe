@@ -10,6 +10,8 @@
  * 改原型时同步改这里，否则 UI 又会开始“按年龄猜”。
  */
 
+import { isTombstone } from '../tombstone.ts'
+
 /** 标题单行化：换行/制表压成空格，连续空白归一。 */
 export function safeTitle(value: unknown): string {
   return String(value ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim()
@@ -20,13 +22,11 @@ function cleanTitle(value: unknown): string {
   return safeTitle(value).replace(/^\[已遗忘\]\s*/, '')
 }
 
-/** 墓碑：标题前缀或摘要哨兵二选一即可，避免只修了其中一条数据。 */
-export function isTombstone(entry: { title?: unknown; summary?: unknown; status?: unknown } | null | undefined): boolean {
-  if (!entry) return false
-  if (entry.status === 'expired' && String(entry.summary ?? '').includes('已删除：仅保留元数据')) return true
-  if (/^\[已遗忘\]/.test(String(entry.title ?? ''))) return true
-  return /（已删除：仅保留元数据）/.test(String(entry.summary ?? ''))
-}
+/**
+ * 墓碑口径：**唯一实现在 `src/tombstone.ts`**（宿主也读它，避免两边判据漂移）。
+ * 这里保留同名导出，渲染层的历史 import 不用改。
+ */
+export { isTombstone }
 
 /** 列表/抽屉共用的显示标题：墓碑不把 `[已遗忘]` 当标题内容。 */
 export function displayTitle(entry: { title?: unknown; summary?: unknown; status?: unknown }): string {

@@ -82,6 +82,13 @@ export declare function createMemoryApi(container: MemoryContainer, opts: {
      */
     containerRoot?: string;
     /**
+     * 日志出口（可选）。首装种锚点失败时要能从**宿主日志**里看见 ——
+     * 1124 里 `opts.log` 只存在于调用处、不在契约里，`?` 一路可选 ⇒ 种子失败被静默吞掉。
+     */
+    log?: {
+        warn?: (msg: string) => void;
+    };
+    /**
      * 共享 token（安全专项 §三-5）：请求须带 `x-memory-token`，否则 401。
      * 空字符串 = 不启用（本地开发/排障用）。token 由插件启动时生成并注入页面。
      */

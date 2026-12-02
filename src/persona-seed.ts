@@ -9,9 +9,15 @@
  * ⛔ 幂等：同一次安装重复调用只种一次。
  */
 
+import type { MemoryContainer } from './container.js'
+import type { MemoryWriter } from './writer.js'
+
 const ANCHOR_TAGS = ['人格锚点', 'Breathe'];
 
-function pick(f, keys, fallback) {
+/** 引导收集来的身份字段（白名单在 identity.ts；这里只当键值袋用）。 */
+type IdentityFields = Record<string, unknown>
+
+function pick(f: IdentityFields | undefined, keys: string[], fallback: string): string {
   for (const k of keys) {
     const v = f?.[k];
     if (typeof v === 'string' && v.trim()) return v.trim();
@@ -20,7 +26,7 @@ function pick(f, keys, fallback) {
   return fallback;
 }
 
-function list(f) {
+function list(f: IdentityFields | undefined): string[] {
   const out = [];
   for (const k of ['name', 'callName', 'notCallName', 'relation', 'role', 'tone', 'traits', 'thinking', 'teamwork1', 'teamwork2', 'teamwork3']) {
     const v = f?.[k];
@@ -30,7 +36,7 @@ function list(f) {
 }
 
 /** 由 identity 生成 9 条锚点（顺序即 hot_order 顺序） */
-export function buildHotAnchors(fields = {}) {
+function buildHotAnchors(fields: IdentityFields = {}): Array<{ title: string; summary: string; content: string }> {
   const f = fields || {};
   const callName = pick(f, ['callName'], '你');
   const name = pick(f, ['name'], '助手');
@@ -39,6 +45,7 @@ export function buildHotAnchors(fields = {}) {
   const tone = pick(f, ['tone'], '直接、先说结论、不端着');
   const traits = pick(f, ['traits'], '冷静、直接、轴在事实上');
   const thinking = pick(f, ['thinking'], '先框架后细节；不知道就说不知道');
+  const notCall = pick(f, ['notCallName'], '');
   const teamwork = [f.teamwork1, f.teamwork2, f.teamwork3].filter((x) => typeof x === 'string' && x.trim()).join('；') || '有想法就提；不同意就直说；分寸按你定的来';
   const redlines = pick(f, ['redlines'], '不编造、不越权、不擅自改用户的东西');
   const axes = [f.axisIE, f.axisNS, f.axisTF, f.axisJP].filter((x) => typeof x === 'string' && x.trim()).join(' · ') || '—';
@@ -48,7 +55,7 @@ export function buildHotAnchors(fields = {}) {
     {
       title: '称呼与身份',
       summary: `叫 ${callName}；我是 ${name}；关系：${relation}`,
-      content: `## 身份\n\n- 称呼你：**${callName}**${f.notCallName ? `（不要叫：${f.notCallName}）` : ''}\n- 我的名字：**${name}**\n- 我们的关系：${relation}\n- 我的位置：${role}`,
+      content: `## 身份\n\n- 称呼你：**${callName}**${notCall ? `（不要叫：${notCall}）` : ''}\n- 我的名字：**${name}**\n- 我们的关系：${relation}\n- 我的位置：${role}`,
     },
     {
       title: '性格底色',
@@ -97,18 +104,23 @@ export function buildHotAnchors(fields = {}) {
  * 在空容器上种下 9 条 hot 锚点。
  * @returns {{seeded: boolean, reason?: string, ids?: string[]}}
  */
-export function seedHotAnchors({ container, writer, identity }) {
+export function seedHotAnchors(deps: {
+  container: MemoryContainer
+  writer?: MemoryWriter
+  identity?: { fields?: IdentityFields }
+}): { seeded: boolean; reason?: string; ids?: string[] } {
+  const { container, writer, identity } = deps
   const idx = container.getIndex();
   const entries = idx.entries || [];
   if (entries.length > 0) return { seeded: false, reason: 'container-not-empty' };
-  if (!writer || typeof writer.buildRecord !== 'function' || typeof writer.createEntry !== 'function') {
+  if (!writer || typeof writer.seedHotAnchor !== 'function') {
     return { seeded: false, reason: 'writer-unavailable' };
   }
 
   const anchors = buildHotAnchors(identity?.fields || {});
-  const ids = [];
+  const ids: string[] = [];
   for (const a of anchors) {
-    const record = writer.buildRecord('remember', 'hot', {
+    const outcome = writer.seedHotAnchor({
       title: a.title,
       content: a.content,
       summary: a.summary,
@@ -120,8 +132,7 @@ export function seedHotAnchors({ container, writer, identity }) {
       scope: 'global',
       decay_type: 'core',
     });
-    const outcome = writer.createEntry(record);
-    if (!outcome?.ok) return { seeded: false, reason: 'write-failed', ids };
+    if (!outcome.ok || !outcome.id) return { seeded: false, reason: 'write-failed', ids };
     ids.push(outcome.id);
     container.appendHotOrder(outcome.id);
   }

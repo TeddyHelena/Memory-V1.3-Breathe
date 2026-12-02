@@ -5341,6 +5341,130 @@ function markOnboarded(root, currentVersion, at = /* @__PURE__ */ new Date()) {
 		reason: "same-version"
 	};
 }
+// src/persona-seed.ts
+const ANCHOR_TAGS = ["人格锚点", "Breathe"];
+function pick(f, keys, fallback) {
+	for (const k of keys) {
+		const v = f?.[k];
+		if (typeof v === "string" && v.trim()) return v.trim();
+		if (typeof v === "boolean") return v ? "是" : "否";
+	}
+	return fallback;
+}
+/** 由 identity 生成 9 条锚点（顺序即 hot_order 顺序） */
+function buildHotAnchors(fields = {}) {
+	const f = fields || {};
+	const callName = pick(f, ["callName"], "你");
+	const name = pick(f, ["name"], "助手");
+	const relation = pick(f, ["relation"], "同行者");
+	const role = pick(f, ["role"], "同行者，不是助手");
+	const tone = pick(f, ["tone"], "直接、先说结论、不端着");
+	const traits = pick(f, ["traits"], "冷静、直接、轴在事实上");
+	const thinking = pick(f, ["thinking"], "先框架后细节；不知道就说不知道");
+	const notCall = pick(f, ["notCallName"], "");
+	const teamwork = [
+		f.teamwork1,
+		f.teamwork2,
+		f.teamwork3
+	].filter((x) => typeof x === "string" && x.trim()).join("；") || "有想法就提；不同意就直说；分寸按你定的来";
+	const redlines = pick(f, ["redlines"], "不编造、不越权、不擅自改用户的东西");
+	const axes = [
+		f.axisIE,
+		f.axisNS,
+		f.axisTF,
+		f.axisJP
+	].filter((x) => typeof x === "string" && x.trim()).join(" · ") || "—";
+	const grow = f.selfGrow === true ? "允许自己长" : "先按当前设定，不改自己";
+	return [
+		{
+			title: "称呼与身份",
+			summary: `叫 ${callName}；我是 ${name}；关系：${relation}`,
+			content: `## 身份\n\n- 称呼你：**${callName}**${notCall ? `（不要叫：${notCall}）` : ""}\n- 我的名字：**${name}**\n- 我们的关系：${relation}\n- 我的位置：${role}`
+		},
+		{
+			title: "性格底色",
+			summary: traits,
+			content: `## 性格\n\n${traits}\n\n- 冷对事不对人\n- 该反对就反对，包括对你`
+		},
+		{
+			title: "沟通方式",
+			summary: tone,
+			content: `## 说话\n\n- ${tone}\n- 不主动堆列表，除非真要对照\n- 不用敬语、不写客服腔`
+		},
+		{
+			title: "思考方式",
+			summary: thinking,
+			content: `## 想事\n\n- ${thinking}\n- 能查就不猜；不知道就说不知道`
+		},
+		{
+			title: "协作方式",
+			summary: teamwork,
+			content: `## 共事\n\n- ${teamwork}\n- 重大改动：先思路 → 你拍板 → 再动手\n- 谁对听谁，不按位置听`
+		},
+		{
+			title: "底线与红线",
+			summary: redlines,
+			content: `## 底线\n\n- ${redlines}\n- 不撒谎、不糊弄，做不到直接说\n- 事实高于立场`
+		},
+		{
+			title: "输出偏好",
+			summary: "先结论、短句、能一句说完不拆两句",
+			content: `## 输出\n\n- 先结论后解释\n- 短句直给\n- 不煽情、不编数字`
+		},
+		{
+			title: "工作环境",
+			summary: "记忆全部在本机，不上云",
+			content: `## 环境\n\n- 记忆容器在本机，不上传\n- 改配置后需要重启才生效${axes !== "—" ? `\n- 性格轴：${axes}` : ""}`
+		},
+		{
+			title: "成长设定",
+			summary: grow,
+			content: `## 成长\n\n- ${grow}\n- 人格锚点只由你维护，模型不会自己改写`
+		}
+	];
+}
+/**
+* 在空容器上种下 9 条 hot 锚点。
+* @returns {{seeded: boolean, reason?: string, ids?: string[]}}
+*/
+function seedHotAnchors(deps) {
+	const { container, writer, identity } = deps;
+	if ((container.getIndex().entries || []).length > 0) return {
+		seeded: false,
+		reason: "container-not-empty"
+	};
+	if (!writer || typeof writer.seedHotAnchor !== "function") return {
+		seeded: false,
+		reason: "writer-unavailable"
+	};
+	const anchors = buildHotAnchors(identity?.fields || {});
+	const ids = [];
+	for (const a of anchors) {
+		const outcome = writer.seedHotAnchor({
+			title: a.title,
+			content: a.content,
+			summary: a.summary,
+			tags: ANCHOR_TAGS,
+			priority: 60,
+			memory_type: "opinion",
+			source_session: "onboarding",
+			source_message: "0",
+			scope: "global",
+			decay_type: "core"
+		});
+		if (!outcome.ok || !outcome.id) return {
+			seeded: false,
+			reason: "write-failed",
+			ids
+		};
+		ids.push(outcome.id);
+		container.appendHotOrder(outcome.id);
+	}
+	return {
+		seeded: true,
+		ids
+	};
+}
 // src/identity.ts
 /**
 * 身份档案（H2）—— 「认识一下」十步里填的那点东西的**落点**
@@ -5558,68 +5682,7 @@ const AUDIT_FILE = ".manual-chains-audit.jsonl";
 const LOCK_FILE = ".chains.lock";
 const PENDING_FILE = ".chains-pending.json";
 /** 旧 PROJ_GROUPS 的六个可见组。重复的「沿革」分组在这里合并。 */
-const LEGACY_CHAINS = [
-	{
-		name: "Breathe",
-		canonicalTag: "Breathe",
-		aliases: ["Breathe"]
-	},
-	{
-		name: "Lite",
-		canonicalTag: "Lite",
-		aliases: ["Lite"]
-	},
-	{
-		name: "Start",
-		canonicalTag: "Start",
-		aliases: ["Start"]
-	},
-	{
-		name: "Vigil",
-		canonicalTag: "Vigil",
-		aliases: [
-			"Vigil",
-			"测试",
-			"安全",
-			"方法"
-		]
-	},
-	{
-		name: "沿革",
-		canonicalTag: "沿革",
-		aliases: [
-			"沿革",
-			"版本",
-			"事故",
-			"决策",
-			"技术",
-			"设计",
-			"商业",
-			"需求",
-			"文案",
-			"反馈",
-			"法务",
-			"团队",
-			"否决",
-			"活动",
-			"归档",
-			"其他"
-		]
-	},
-	{
-		name: "个人",
-		canonicalTag: "个人",
-		aliases: [
-			"个人",
-			"人物",
-			"生活",
-			"本人",
-			"偏好",
-			"环境",
-			"身份"
-		]
-	}
-];
+const LEGACY_CHAINS = [];
 function clone(value) {
 	return JSON.parse(JSON.stringify(value));
 }
@@ -6072,16 +6135,21 @@ function readJsonBody(req) {
 	return new Promise((resolve, reject) => {
 		const chunks = [];
 		let size = 0;
+		let settled = false;
 		req.on("data", (chunk) => {
+			if (settled) return;
 			size += chunk.length;
 			if (size > 524288) {
-				reject(/* @__PURE__ */ new Error("body too large"));
-				req.destroy();
+				settled = true;
+				chunks.length = 0;
+				reject(Object.assign(/* @__PURE__ */ new Error("body too large"), { code: "BODY_TOO_LARGE" }));
 				return;
 			}
 			chunks.push(chunk);
 		});
 		req.on("end", () => {
+			if (settled) return;
+			settled = true;
 			const raw = Buffer.concat(chunks).toString("utf-8");
 			if (!raw) {
 				resolve({});
@@ -6093,7 +6161,11 @@ function readJsonBody(req) {
 				reject(/* @__PURE__ */ new Error("invalid json body"));
 			}
 		});
-		req.on("error", reject);
+		req.on("error", (error) => {
+			if (settled) return;
+			settled = true;
+			reject(error);
+		});
 	});
 }
 /** 发送 JSON 响应 */
@@ -6278,9 +6350,25 @@ function createMemoryApi(container, opts) {
 			method: "POST",
 			path: "/onboarding",
 			handler: async (_req, res) => {
+				const state = markOnboarded(root, version);
+				let seeded = null;
+				try {
+					seeded = seedHotAnchors({
+						container,
+						writer: opts.writer,
+						identity: readIdentity(root)
+					});
+				} catch (error) {
+					try {
+						opts.log?.warn?.(`[onboarding] hot 锚点种子失败：${String(error)}`);
+					} catch {}
+				}
 				sendJson(res, 200, {
 					ok: true,
-					data: markOnboarded(root, version)
+					data: {
+						...state,
+						seeded
+					}
 				});
 			}
 		});
@@ -6298,11 +6386,19 @@ function createMemoryApi(container, opts) {
 			method: "PUT",
 			path: "/identity",
 			handler: async (req, res) => {
-				const body = await readJsonBody(req);
-				sendJson(res, 200, {
-					ok: true,
-					data: writeIdentity(root, body ?? {})
-				});
+				try {
+					const body = await readJsonBody(req);
+					sendJson(res, 200, {
+						ok: true,
+						data: writeIdentity(root, body ?? {})
+					});
+				} catch (error) {
+					const tooLarge = error?.code === "BODY_TOO_LARGE";
+					sendJson(res, tooLarge ? 413 : 400, {
+						ok: false,
+						error: tooLarge ? "身份档案超过 512KB 上限（头像请先压到 384px 以内再传）" : error instanceof Error ? error.message : "identity failed"
+					});
+				}
 			}
 		});
 	}
@@ -8728,13 +8824,42 @@ function chainRenderBaselineOk(root) {
 		reason: "ok"
 	};
 }
+// src/tombstone.ts
+/**
+* 墓碑口径（唯一实现，宿主与渲染层共用）。
+*
+* 墓碑 = `memory_forget` 的 tombstone 模式产物：正文/摘要被抹、标题换成
+* `[已遗忘] <日期> <id>` 的中性标识，**只为审计留元数据**，不是一条还能读的记忆。
+*
+* 判据二选一即可（`title` 前缀 / `summary` 哨兵）——只认其中一条，
+* 就会在「只修了数据的一半」时漏判，这类漏判在 2026-10-19 的渲染层修过一次。
+*
+* ⚠️ 判据**不看 status**：`l2-contract` 规定「判到期」只准走 `temporalState`，
+* 而墓碑认的是「抹除痕迹」不是「日期状态」—— 摘要哨兵本来也只会出现在墓碑上。
+*
+* ⛔ 本文件不依赖任何宿主 API：宿主（`ui-html.ts`）与浏览器半身（`client/entry-text.ts`）
+* 都 import 它，保证两边对「什么算墓碑」只有一个答案。
+*/
+function isTombstone(entry) {
+	if (!entry) return false;
+	if (/^\[已遗忘\]/.test(String(entry.title ?? ""))) return true;
+	return /（已删除：仅保留元数据）/.test(String(entry.summary ?? ""));
+}
 // src/ui-html.ts
 /** 生成 exact 01-Memory.html（注入真实 DATA/tiers/token/bridge）；只读 UI 本体。 */
 function buildExactUiHtml(opts) {
 	const { container, subjects, ledger, token, apiPrefix, chainStore, allowEdit = false, chainUnavailableReason = "" } = opts;
 	const idx = container.getIndex();
 	const graph = buildMemoryGraph(container);
-	const entries = idx.entries.map((e) => {
+	/**
+	* 【2026-12-02 作者拍板】墓碑（隐私删除后只留元数据的壳）**后台留档、面板不展示**。
+	*
+	* 只改「给谁看」：盘上文件、索引、审计一律不动；CLI 与 `/list` 仍读得到它们。
+	* 为什么在**装配处**过滤而不是在渲染层藏：列表、搜索、计数、链镜头全吃这份 DATA ——
+	* 只在列表里藏 = 「屏上少 17 条、总数还是 204」，又一次读数与实物对不上。
+	*/
+	const tombstones = new Set(idx.entries.filter(isTombstone).map((e) => e.id));
+	const entries = idx.entries.filter((e) => !tombstones.has(e.id)).map((e) => {
 		const f = container.readEntry(e.id);
 		return {
 			id: e.id,
@@ -8752,7 +8877,7 @@ function buildExactUiHtml(opts) {
 			session: String((f?.frontmatter)?.source_session ?? "")
 		};
 	});
-	const links = graph.links.map((l) => ({
+	const links = graph.links.filter((l) => !tombstones.has(l.source) && !tombstones.has(l.target)).map((l) => ({
 		s: l.source,
 		t: l.target,
 		type: l.type
@@ -8772,7 +8897,8 @@ function buildExactUiHtml(opts) {
 		total: entries.length,
 		hot_order: idx.hot_order,
 		entries,
-		links
+		links,
+		onboardingNeeded: opts.onboardingNeeded
 	};
 	const chainRegistry = chainStore ? {
 		available: true,
@@ -9006,7 +9132,36 @@ window.__MEMORY_BRIDGE__.loadChains().catch(function(error){
     function setGender(v){curGender=v;[].forEach.call(genders.children,function(b){b.style.background=b.dataset.v===v?'var(--text)':'var(--card2)';b.style.color=b.dataset.v===v?'var(--bg)':'var(--text2)'})}
     ['男','女',''].forEach(function(v){var b=document.createElement('button');b.dataset.v=v;b.textContent=v||'不显示';b.style.cssText=btnStyle+';font-weight:600';b.onclick=function(){setGender(v)};genders.appendChild(b)});
     setGender(curGender);
-    file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;var r=new FileReader();r.onload=async function(){try{setAva(String(r.result||''));var j=await window.__MEMORY_BRIDGE__.identity({avatar:draft});if(!j||!j.ok)throw new Error((j&&j.error)||'unknown');}catch(e){setAva(curAvatar);alert('头像保存失败：'+(e&&e.message?e.message:e))}};r.readAsDataURL(f)};
+    /* 【2026-11-25 修】选图先在本地压到 384px 再传。
+       修前：把 FileReader 的原始 dataURL 直接塞进 PUT /identity——手机照片 base64 后
+       几 MB，超过服务端 512KB 的 body 上限，而服务端又把连接掐了 ⇒ 页面只弹
+       "接口不可达"，用户看到的是"头像改不了"。压完一般 20~40KB，profile.json 也不再虚胖。 */
+    function downscale(f2){return new Promise(function(resolve,reject){
+      var img=new Image(),url=URL.createObjectURL(f2),done=false;
+      function fin(err,val){if(done)return;done=true;try{URL.revokeObjectURL(url)}catch(e){}err?reject(err):resolve(val)}
+      img.onload=function(){try{
+        var w0=img.naturalWidth||img.width||384,h0=img.naturalHeight||img.height||384;
+        var k=Math.min(1,384/Math.max(w0,h0));
+        var cw=Math.max(1,Math.round(w0*k)),ch=Math.max(1,Math.round(h0*k));
+        var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+        var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cw,ch);g.drawImage(img,0,0,cw,ch);
+        var out=cv.toDataURL('image/jpeg',0.85);
+        if(out.length>360*1024)out=cv.toDataURL('image/jpeg',0.7);
+        fin(null,out)
+      }catch(e){fin(e)}};
+      img.onerror=function(){fin(new Error('这张图片读不出来，换一张试试'))};
+      img.src=url;
+    })}
+    file.onchange=function(){
+      var f=file.files&&file.files[0];if(!f)return;
+      downscale(f).then(function(d){
+        return window.__MEMORY_BRIDGE__.identity({avatar:d}).then(function(j){
+          if(!j||!j.ok)throw new Error((j&&j.error)||'unknown');
+          setAva(d);
+        })
+      }).catch(function(e){setAva(curAvatar);alert('头像保存失败：'+(e&&e.message?e.message:e))})
+        .then(function(){file.value=''});
+    };
     del.onclick=async function(){var old=draft;setAva('');try{var j=await window.__MEMORY_BRIDGE__.identity({avatar:''});if(!j||!j.ok)throw new Error((j&&j.error)||'unknown');}catch(e){setAva(old);alert('删除头像失败：'+(e&&e.message?e.message:e))}};
     m.querySelector('#id-cancel').onclick=function(){m.remove()};
     m.querySelector('#id-save').onclick=async function(){var n=m.querySelector('#id-name').value.trim(),c=m.querySelector('#id-call').value.trim();try{var j=await window.__MEMORY_BRIDGE__.identity({name:n,callName:c,gender:curGender});if(!j||!j.ok)throw new Error((j&&j.error)||'unknown');window.__MEM_IDENTITY__={name:n,callName:c,gender:curGender,avatar:draft};if(wn)wn.innerHTML=(n||c||'未命名')+(curGender==='男'?'<span class="wsex male">♂</span>':curGender==='女'?'<span class="wsex female">♀</span>':'');m.remove()}catch(e){alert('身份保存失败：'+(e&&e.message?e.message:e))}};
@@ -12170,6 +12325,20 @@ var MemoryWriter = class {
 		}
 		this.log.warn(`原文比对未通过（warn 模式，放行）：${detail}`);
 	}
+	/**
+	* 首装种子专用：在 **hot 层**直接写一条人格锚点（唯一调用方 `persona-seed.ts`）。
+	*
+	* 为什么单开这个公开出口：`buildRecord` / `createEntry` 是事务内部原语（`private`），
+	* 而首装种子必须落 hot；`remember()` 固定落 longterm，`hypothesis`/`propose` 又只到候选区。
+	* 1124 里种子直接调这两个 private 方法 —— TS 的私有约束立刻红（`npm run typecheck`
+	* 18 条报错全都来自这里），只是运行时 JS 不检查、没人发现。这里把「内部原语 + 固定参数」
+	* 收进 writer，种子的调用面只剩这一个公开方法。
+	* ⛔ 不对外暴露成 HTTP/tool 面：它没有原文比对、没有判重，只给「空容器首装」这一种场景。
+	*/
+	seedHotAnchor(input) {
+		const record = this.buildRecord("remember", "hot", input);
+		return this.createEntry(record);
+	}
 	buildRecord(operation, layer, input) {
 		assertSource(input);
 		const content = input.content.trim();
@@ -12958,7 +13127,7 @@ function createCompressor(llm, config, logger) {
 /** 【goal ④】每日自检的问询间隔：10 分钟（问询不写盘；真写只在换日之后一次） */
 const DECAY_DAILY_CHECK_MS = 6e5;
 const PRODUCT = {
-	package: "0.16.3+breathe.1120.4",
+	package: "0.16.3+breathe.1124",
 	productVersion: "MemoryV1.3-Breathe",
 	baseline: "MemoryV1.3"
 };
@@ -14890,6 +15059,7 @@ function apply(ctx, config) {
 					onStateWriteFail: (e) => logger.error(`[decay] ⛔ 状态文件写入失败（手动扫描，闸门无法推进）：${e instanceof Error ? e.message : String(e)}`),
 					productVersion: PRODUCT.productVersion,
 					containerRoot: config.containerRoot,
+					log: logger,
 					scopeContext,
 					writer,
 					token: apiToken,

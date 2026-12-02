@@ -13,17 +13,17 @@ function tempRoot() {
 
 function storeAt(root) { return new ChainStore(root) }
 
-test('chain registry migrates six legacy groups once and preserves legacy labels', () => {
+// 【2026-11-26 发行版口径】默认链清空：首装不带任何预设链，用户自己建。
+// 迁移审计仍要留一条（证明"初始化过"），且只能迁移一次。
+test('fresh registry starts empty and records the migration exactly once', () => {
   const root = tempRoot()
   try {
     const store = storeAt(root)
-    assert.equal(store.list().length, 6)
-    assert.deepEqual(store.resolveMatches(['版本']).map((c) => c.name), ['沿革'])
-    assert.deepEqual(store.resolveMatches(['技术']).map((c) => c.name), ['沿革'])
-    assert.deepEqual(store.resolveMatches(['测试']).map((c) => c.name), ['Vigil'])
+    assert.equal(store.list().length, 0)
+    assert.equal(store.resolveMatches(['版本']).length, 0)
     assert.equal(store.readAudit()[0].action, 'migrate')
     const second = storeAt(root)
-    assert.equal(second.list().length, 6)
+    assert.equal(second.list().length, 0)
     assert.equal(second.readAudit().filter((r) => r.action === 'migrate').length, 1)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
@@ -32,8 +32,9 @@ test('create validates name/tag, rejects duplicates and reports all tag aliases 
   const root = tempRoot()
   try {
     const store = storeAt(root)
-    const breathe = store.list().find((c) => c.name === 'Breathe')
-    const lite = store.list().find((c) => c.name === 'Lite')
+    // 发行版不带预设链（2026-11-26）：先自己建出 Breathe / Lite，再验别名解析顺序
+    const breathe = store.create('Breathe', 'Breathe')
+    const lite = store.create('Lite', 'Lite')
     const created = store.create('Research', 'ResearchTag')
     assert.match(created.id, /^chain-[a-f0-9]{12}$/)
     assert.equal(store.assignment(['Breathe', 'Lite']).id, breathe.id)
@@ -135,6 +136,7 @@ test('valid-looking external registry edits are detected against the audit tail'
   const root = tempRoot()
   try {
     const store = storeAt(root)
+    store.create('Breathe', 'Breathe')   // 发行版无预设链：先造一条再篡改
     const registryPath = path.join(root, 'chains.json')
     const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
     registry.chains[0].name = 'Tampered Breathe'

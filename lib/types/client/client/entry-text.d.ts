@@ -9,14 +9,14 @@
  * 这两个函数必须与 `01-Memory.html` 的 `safeTitle/isTombstone/cleanTitle` 同口径；
  * 改原型时同步改这里，否则 UI 又会开始“按年龄猜”。
  */
+import { isTombstone } from '../tombstone.ts';
 /** 标题单行化：换行/制表压成空格，连续空白归一。 */
 export declare function safeTitle(value: unknown): string;
-/** 墓碑：标题前缀或摘要哨兵二选一即可，避免只修了其中一条数据。 */
-export declare function isTombstone(entry: {
-    title?: unknown;
-    summary?: unknown;
-    status?: unknown;
-} | null | undefined): boolean;
+/**
+ * 墓碑口径：**唯一实现在 `src/tombstone.ts`**（宿主也读它，避免两边判据漂移）。
+ * 这里保留同名导出，渲染层的历史 import 不用改。
+ */
+export { isTombstone };
 /** 列表/抽屉共用的显示标题：墓碑不把 `[已遗忘]` 当标题内容。 */
 export declare function displayTitle(entry: {
     title?: unknown;

@@ -1,6 +1,6 @@
 import z from "@deepseek-ai/schemastery";
 declare const PRODUCT: {
-  readonly package: "0.16.3+breathe.1120.4";
+  readonly package: "0.16.3+breathe.1124";
   readonly productVersion: "MemoryV1.3-Breathe";
   readonly baseline: "MemoryV1.3";
 };

@@ -303,6 +303,17 @@ export declare class MemoryWriter {
      *   ③ 有缓冲但找不到引用 → enforce 拒绝（改走 propose）/ warn 仅记日志
      */
     private assertUserQuote;
+    /**
+     * 首装种子专用：在 **hot 层**直接写一条人格锚点（唯一调用方 `persona-seed.ts`）。
+     *
+     * 为什么单开这个公开出口：`buildRecord` / `createEntry` 是事务内部原语（`private`），
+     * 而首装种子必须落 hot；`remember()` 固定落 longterm，`hypothesis`/`propose` 又只到候选区。
+     * 1124 里种子直接调这两个 private 方法 —— TS 的私有约束立刻红（`npm run typecheck`
+     * 18 条报错全都来自这里），只是运行时 JS 不检查、没人发现。这里把「内部原语 + 固定参数」
+     * 收进 writer，种子的调用面只剩这一个公开方法。
+     * ⛔ 不对外暴露成 HTTP/tool 面：它没有原文比对、没有判重，只给「空容器首装」这一种场景。
+     */
+    seedHotAnchor(input: RememberInput): WriteOutcome;
     private buildRecord;
     /** 新建条目（可延迟落盘索引，供 update 事务内合并提交） */
     private createEntry;
