@@ -62,7 +62,7 @@ export function AgentSide({ entries, hotOrder, tiers, linkCount, decay, onRollba
     <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, overflow: 'auto', paddingRight: 2 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: 10 }}>
         <div style={card}>
-          <div style={h}>我的记忆 <span style={{ ...sub, fontWeight: 400 }}>全部在本机</span></div>
+          <div style={h}>我的记忆</div>
           <div style={{ display: 'flex', gap: 18, alignItems: 'baseline' }}>
             {[{ n: total, l: '条记忆' }, { n: hotOrder.length, l: '人格锚点' }, { n: linkCount, l: '条连线' }, { n: candidates, l: '候选' }].map((x) => (
               <span key={x.l}><b style={big}>{x.n}</b><span style={{ ...sub, marginLeft: 4 }}>{x.l}</span></span>
@@ -70,7 +70,7 @@ export function AgentSide({ entries, hotOrder, tiers, linkCount, decay, onRollba
           </div>
         </div>
         <div style={card}>
-          <div style={h}>还能读到多少 <span style={{ ...sub, fontWeight: 400 }}>完整 → 遗忘</span></div>
+          <div style={h}>还能读到多少</div>
           <div style={{ display: 'flex', height: 7, borderRadius: 4, overflow: 'hidden', background: T.card2, marginBottom: 8 }}>
             {resCounts.map((x) => x.n > 0 && <div key={x.k} style={{ width: `${(x.n / Math.max(1, total)) * 100}%`, background: RES_COLOR[x.k] }} />)}
           </div>
@@ -98,7 +98,7 @@ export function AgentSide({ entries, hotOrder, tiers, linkCount, decay, onRollba
           )}
         </div>
         <div style={card}>
-          <div style={h}>层 <span style={{ ...sub, fontWeight: 400 }}>球上三个壳</span></div>
+          <div style={h}>层</div>
           <div style={{ display: 'flex', height: 7, borderRadius: 4, overflow: 'hidden', background: T.card2, marginBottom: 8 }}>
             {layerRows.map((x) => x.n > 0 && <div key={x.key} style={{ width: `${(x.n / Math.max(1, total)) * 100}%`, background: x.color }} />)}
           </div>
@@ -107,7 +107,7 @@ export function AgentSide({ entries, hotOrder, tiers, linkCount, decay, onRollba
       </div>
 
       <div style={card}>
-        <div style={h}>每层的平均完整度 <span style={{ ...sub, fontWeight: 400 }}>state 均值</span></div>
+        <div style={h}>每层的平均完整度</div>
         {layerRows.map((x) => (
           <div key={x.key} style={{ display: 'grid', gridTemplateColumns: '42px 1fr 44px 38px', gap: 8, alignItems: 'center', fontSize: 11.5, color: T.text2, padding: '3px 0' }}>
             <span>{x.label}</span>
@@ -119,7 +119,7 @@ export function AgentSide({ entries, hotOrder, tiers, linkCount, decay, onRollba
       </div>
 
       <div style={card}>
-        <div style={h}>最近写入 <span style={{ ...sub, fontWeight: 400 }}>点一条看全文</span></div>
+        <div style={h}>最近写入</div>
         {recent.map((e) => {
           const t = tierOf(e)
           return (

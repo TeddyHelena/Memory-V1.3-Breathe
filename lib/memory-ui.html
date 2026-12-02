@@ -1069,7 +1069,7 @@
         <div id="chain-status" class="chain-note" role="status" style="display:none"></div>
         <div class="chbar">
           <div class="chgrp"><div class="chcap">系统</div><div id="ch-sys"></div></div>
-          <div class="chgrp chgrp-chains"><div class="chcap">记忆链 <button class="chain-audit-open" id="chain-audit-all" type="button">操作记录</button><button class="chain-create" id="chain-create" type="button">＋ 新建链</button></div><div id="ch-proj"></div></div>
+          <div class="chgrp chgrp-chains"><div class="chcap">记忆链 <button class="chain-create" id="chain-create" type="button">＋ 新建链</button></div><div id="ch-proj"></div></div>
         </div>
         <div class="chcols">
           <div class="chl2">
@@ -1105,17 +1105,17 @@
               <option value="superseded">已取代</option>
             </select>
             <select id="f-decay">
-              <option value="">全部衰减</option>
+              <option value="">全部遗忘速度</option>
               <option value="core">核心（几乎不衰）</option>
               <option value="recent">常规</option>
               <option value="process">快衰</option>
               <option value="none">未标</option>
             </select>
             <select id="f-res" title="Breathe 档位：记忆越淡，能读到的东西越少">
-              <option value="">全部档位</option>
+              <option value="">全部完整度</option>
               <option value="full">完整（读得到全文）</option>
-              <option value="snapshot">快照（只剩结论）</option>
-              <option value="outline">轮廓（只剩标题）</option>
+              <option value="snapshot">摘要版（只剩结论）</option>
+              <option value="outline">标题版（只剩标题）</option>
               <option value="forgotten">已遗忘</option>
             </select>
             <select id="f-origin">
@@ -1149,16 +1149,16 @@
       <div class="dbody">
         <label class="f">标题</label>
         <input type="text" id="d-f-title">
-        <label class="f">摘要　<i>检索靠它命中，写清「这条是关于什么的」</i></label>
+        <label class="f">摘要</label>
         <input type="text" id="d-f-summary">
-        <label class="f">标签　<i>回车加一个；共享 ≥2 个标签的条目会在球上连线</i></label>
+        <label class="f">标签</label>
         <div class="tagbox" id="d-tags"></div>
-        <label class="f">归链　<i>标签用于把记忆归到这条链；选择“不归链”会移除已注册链标签</i></label>
+        <label class="f">归链</label>
         <select id="d-chain" class="chain-select"><option value="">不归链</option></select>
         <div id="d-chain-note" class="chain-note" aria-live="polite"></div>
-        <label class="f">优先级　<i>数字越大越靠前</i></label>
+        <label class="f">优先级</label>
         <input type="number" id="d-f-priority" style="width:120px">
-        <label class="f">正文　<i>唯一真源是文件里的这一段；索引是派生的</i></label>
+        <label class="f">正文</label>
         <div class="seg" id="d-md-seg">
           <button data-v="preview" class="on">预览</button>
           <button data-v="edit">编辑</button>
@@ -1173,10 +1173,6 @@
           <div class="kv"><b>状态</b><span id="d-ro-status">—</span></div>
           <div class="kv"><b>衰减</b><span id="d-ro-decay">—</span></div>
           <div class="kv"><b>来源指针</b><span id="d-ro-src">—</span></div>
-          <div class="hintline">
-            <b>这些字段这一版改不了</b>——它们要动状态机与分层，属于新写通道（未开工）。
-            摆在这里是让你看得见，不是忘了画。
-          </div>
         </div>
       </div>
       <div class="dfoot">
@@ -1519,7 +1515,7 @@ if (typeof ResizeObserver!=='undefined') new ResizeObserver(resize).observe(box)
    之前我写的 14/5 是编的 —— 结果是八成条目都掉进「轮廓」，列表里全是内容淡掉了，
    看着信息极少，而且和线上读数对不上。 */
 var H_DAYS = { core: Infinity, recent: 30, process: 7, '': 30 };
-var CN_RES = { full:'完整', snapshot:'快照', outline:'轮廓', forgotten:'已遗忘' };
+var CN_RES = { full:'完整', snapshot:'摘要版', outline:'标题版', forgotten:'已遗忘' };
 /* ⭐ 墓碑（tombstone）：容器里「遗忘」是**真的删过内容**的那种 ——
    标题被抹成 `[已遗忘] <日期> <id>`、摘要抹成「（已删除：仅保留元数据）」。
    2026-10-19 之前 UI 只看年龄算档位，会把墓碑判成「快照」并显示一个已经不存在的摘要
@@ -1809,7 +1805,7 @@ function render(){
   const ringOn = !!VIEW.ring;
   const head = `<div class="ghead">${ringOn ? '<button class="rclr" id="ring-clear">← 出这一环</button>&nbsp;' : ''}<b>${LAYER_CN[$('#f-layer').value]||''}</b>
     <span>${rows.length} / ${ALL.filter(e=>e.layer===$('#f-layer').value).length} 条</span>
-    ${isLT?'<span style="margin-left:auto">点「编辑」改标题 / 摘要 / 标签 / 优先级 / 正文</span>':''}
+    ${''}
   </div>`;
   if(!rows.length){ host.innerHTML='<div class="todo">这个筛选下没有条目。</div>'; }
   else host.innerHTML='<div class="gcard">'+head+rows.map(e=>{
@@ -2211,7 +2207,6 @@ function phasePanel(ph){
           + '<i></i><b>'+r[1]+'</b><span>'+r[2]+'</span>'
           + (r[0]===ph.k ? '<em>← 这个项目现在在这里（'+ph.d+'）</em>' : '') + '</div>';
       }).join('')
-    + '<div class="pn-f">谱系轴只进不退：停过不等于没长过，冒出新的一代就回到休眠前的深度。</div>'
     + '</div>';
 }
 /* ══════════════════════════════════════════════════════════════════
@@ -2264,8 +2259,7 @@ function daysToNext(age, H){
 function decayLine(age, H){
   var st = Math.pow(2, -Math.max(0,age)/H);
   var nx = daysToNext(age, H);
-  return '<span class="dv">state <b>'+st.toFixed(3)+'</b></span>'
-    + (nx ? '<span class="dv">还有 <b>'+nx.days+'</b> 天 → '+nx.to+'</span>'
+  return (nx ? '<span class="dv">还有 <b>'+nx.days+'</b> 天 → '+nx.to+'</span>'
           : '<span class="dv">已在最后一档</span>');
 }
 
@@ -2311,24 +2305,24 @@ function renderStats(){
      上一排三张 —— 我的记忆 / 还能读到多少 / 状态
      底下三张竖排 —— 层 / 每层的平均完整度 / 最近写入 */
   el.innerHTML = ''
-    + card('我的记忆', '全部在本机',
+    + card('我的记忆', '',
         '<div class="big">'
         + '<div><b>'+n+'</b><span>条记忆</span></div>'
         + '<div><b>'+cnt('hot')+'</b><span>人格锚点</span></div>'
         + '<div><b>'+LINKS.length+'</b><span>条连线</span></div>'
         + '<div><b>'+ALL.filter(function(e){return e.layer==='pending';}).length+'</b><span>候选</span></div>'
         + '</div>')
-    + card('还能读到多少', '完整 → 遗忘',
+    + card('还能读到多少', '',
         row([['完整',rc.full||0,'#22c55e'],['快照',rc.snapshot||0,'#a3b3c9'],
              ['轮廓',rc.outline||0,'#c7cede'],['遗忘',rc.forgotten||0,'#e8ebf0']]))
     + card('状态', '',
         '<div class="statkv"><span>活跃</span><b>'+(sc.active||0)+'</b></div>'
         + '<div class="statkv"><span>陈旧</span><b>'+(sc.stale||0)+'</b></div>'
         + '<div class="statkv"><span>已取代</span><b>'+(sc.superseded||0)+'</b></div>')
-    + card('层', '球上三个壳',
+    + card('层', '',
         row([['热',cnt('hot'),'#f59e0b'],['长期',cnt('longterm'),'#3b82f6'],['归档',cnt('archive'),'#94a3b8']]))
-    + card('每层的平均完整度', 'state 均值', '<div class="statsec">'+lyrRows+'</div>')
-    + card('最近写入', '点一条看全文', '<div class="statsec">'+recent+'</div>');
+    + card('每层的平均完整度', '', '<div class="statsec">'+lyrRows+'</div>')
+    + card('最近写入', '', '<div class="statsec">'+recent+'</div>');
 }
 
 /* ── 并行链时间轴：一行一个项目，横轴是时间 ──
@@ -2357,8 +2351,7 @@ function renderTimeline(S, shownProj){
       + '<span class="tl-track"><span class="tl-bar" style="left:'+pos(first).toFixed(2)+'%;width:'+barW.toFixed(2)+'%"></span>'+dots+'</span>'
       + '<span class="tl-n">'+P.count+' 环</span></div>';
   }).join('');
-  el.innerHTML = '<div class="tl-cap"><span>并行链 · 一行一个项目 · 横轴 '+min.slice(5)+' → '+max.slice(5)+'</span>'
-    + '<span style="opacity:.7">点一行切到那个项目</span></div>' + rows;
+  el.innerHTML = rows;
 }
 
 /* 右栏卡片是内容高度，球卡也收到同一底边；不再靠拉伸最近写入制造空白 */
@@ -2415,9 +2408,8 @@ function renderRoot(){
         }).join('') + '</div></div>';
   }).join('');
 
-  $('#ch-root').innerHTML = '<div class="rt"><b>根「我」</b>'
-    + '<span>'+hot.length+' 条人格锚点 · 一条链，分 '+branches.length+' 个侧面 · H = ∞ 不衰减</span>'
-    + '<span style="margin-left:auto;color:var(--text2)">不是 Subject 链上的一环，和下面分开看</span></div>'
+  $('#ch-root').innerHTML = '<div class="rt"><b>底层人格</b>'
+    + '</div>'
     + '<div class="tree">'+body+'</div>';
 }
 
@@ -2467,7 +2459,7 @@ function renderChain(){
   var P = S.projects[shown];
   if (!P){ $('#ch-head').innerHTML=''; $('#ch-line').innerHTML=''; $('#ch-timeline').innerHTML=''; $('#ch-detail').innerHTML=''; return; }
   var manage = (P.chainId && registry.available !== false && window.__MEMORY_ALLOW_EDIT__ !== false && window.__MEMORY_API_CHAINS_READY__ === true)
-    ? '<span class="chain-manage"><button type="button" data-chain-audit="'+P.chainId+'">操作记录</button><button type="button" data-chain-rename="'+P.chainId+'" data-chain-name="'+chainAttr(P.name)+'">改名</button><button type="button" data-chain-delete="'+P.chainId+'" data-chain-name="'+chainAttr(P.name)+'">删除</button></span>' : '';
+    ? '<span class="chain-manage"><button type="button" data-chain-rename="'+P.chainId+'" data-chain-name="'+chainAttr(P.name)+'">改名</button><button type="button" data-chain-delete="'+P.chainId+'" data-chain-name="'+chainAttr(P.name)+'">删除</button></span>' : '';
   if (!P.ringList || !P.ringList.length){
     $('#ch-head').innerHTML = '<div class="h1"><b>'+chainAttr(P.name)+'</b><span class="bg reschip res-forgotten">空链</span>'+manage+'</div>'
       + '<div class="meta">0 个环 · 0 条记忆 · 标签 <b>'+safeTitle((((window.__MEMORY_CHAINS__||{}).chains||[]).find(function(c){return c.id===P.chainId;})||{}).canonicalTag||'—')+'</b></div>';
@@ -2490,7 +2482,7 @@ function renderChain(){
   $('#ch-line').innerHTML = '<div class="chrow">' + P.ringList.map(function(r,i){
     var d = Math.round(7 + 6 * Math.sqrt(r.entries.length / Math.max(1,maxN)));   // 7~13px
     var el = '<div class="ring'+(VIEW.ring===r.date?' on':'')+'" data-ring="'+r.date
-      + '" title="'+r.date+' · '+r.entries.length+' 条 · '+CN_RES[r.res]+' · state '+r.state.toFixed(3)+'">'
+      + '" title="'+r.date+' · '+r.entries.length+' 条 · '+CN_RES[r.res]+'">'
       + '<div class="dot" style="width:'+d+'px;height:'+d+'px;background:'+RES_FILL[r.res]
       + ';opacity:'+(0.45+0.55*r.state).toFixed(2)+'"></div>'
       + '<div class="d">'+r.date.slice(5)+'</div>'
@@ -2538,8 +2530,7 @@ function renderChain(){
     P.ringList.forEach(function(r){ allP = allP.concat(r.entries); });
     allP.sort(function(a,b){ return (b.u||'').localeCompare(a.u||''); });
     $('#ch-detail').innerHTML = '<div class="hd"><b>'+P.name+'</b>'+resChip(P.res)
-      + '<span style="color:var(--text2);font-size:11.5px">整个项目 · '+P.count+' 个环 · '+P.n+' 条 · 按时间倒序</span>'
-      + '<span style="margin-left:auto;color:var(--text2);font-size:11.5px">点上面任意一个环，收到那一次对话</span></div>'
+      + '</div>'
       + cardsOf(allP);
     return;
   }
@@ -2550,7 +2541,6 @@ function renderChain(){
       + '<span>H 项目 '+H_DEMO.project+' 天</span>'
       + '<span>这一环 '+ring.entries.length+' 条</span></div></div>';
   $('#ch-detail').innerHTML = '<div class="hd"><b>'+ring.date+' 那次</b>'+resChip(ring.res)
-    + '<span style="color:var(--text2);font-size:11.5px">'+Math.round(ring.age)+' 天前 · '+ring.entries.length+' 条 · state '+ring.state.toFixed(3)+'</span>'
     + '<button class="act" style="margin-left:auto" data-activate="'+ring.date+'">提到它（人工提及 +1 档）</button></div>'
     + '<div class="resved" style="padding:0 0 10px">'
       + (ring.res==='full'
@@ -2558,7 +2548,7 @@ function renderChain(){
           : ring.res==='snapshot'
           ? '<b>只剩结论</b>：还能读到标题和摘要，论证与过程收起来了 —— <span class="fine">原文还在存储里，一个字没删；人工提及一次就回来。</span>'
           : ring.res==='outline'
-          ? '<b>只剩轮廓</b>：只记得"有这么一次对话"，细节和结论都淡了 —— <span class="fine">原文仍在，只是现在不给你看。</span>'
+          ? '<b>只剩轮廓</b>'
           : '<b>已遗忘</b>：这一环只剩记录，内容不在了。')
       + '</div>'
     + curve
@@ -3253,7 +3243,40 @@ function handoff(){
      ⇒ 没选新头像就**根本不带这个键**，让服务端保留原值。 */
   try {
     if (window.__MEMORY_BRIDGE__ && window.__MEMORY_BRIDGE__.identity) {
-      var _idp = { name:S.name, callName:S.user||'', gender:S.gender||'', relation:S.rel||'' };
+      /* 【2026-12-02 修 · 认识一下的配置没进 hot 层】（大问题，作者当场报的）
+         ⛔ 旧口径只送了 4 个字段（name/callName/gender/relation）——
+            向导问的 10 道题里，位置/说话/性子/怎么想/怎么共事/底线/四轴/成长
+            **一个都没落盘**。加上服务端只在 POST /onboarding 种锚点（线上面板从不调它），
+            结果就是：用户答完 10 题，hot 层还是空的。
+         ⇒ 这里做两件事：① 把向导的**每一题**映射成身份字段；② 交给服务端在 PUT /identity 里
+            收尾（记已认识 + hot 层为空时种 9 条锚点）。顺序不能反：先落身份，锚点才有内容。 */
+      var _optOf = function(list, key){ var hit=(list||[]).filter(function(o){return o.k===key})[0]; return hit||null; };
+      var _cardOf = function(list, key){ var o=_optOf(list,key); return o ? (o.card || o.t || o.b || '') : ''; };
+      var _cog = (S.cognition||[]).map(function(k){ return _cardOf(OPTS.cognition,k); }).filter(Boolean).join('；');
+      var _vals = (S.values||[]).map(function(k){ var o=_optOf(OPTS.values,k); return o ? o.t : ''; }).filter(Boolean).join('；');
+      var _cwPick = function(id, key){
+        var item=(OPTS.coWork||[]).filter(function(x){return x.id===id})[0];
+        if(!item || !key) return '';
+        var o = item.a.k===key ? item.a : (item.b.k===key ? item.b : null);
+        return o ? o.t : '';
+      };
+      var _idp = {
+        name:S.name, callName:S.user||'', gender:S.gender||'', relation:S.rel||'',
+        role:      _cardOf(OPTS.role, S.role),
+        tone:      _cardOf(OPTS.voice, S.voice),
+        traits:    _cardOf(OPTS.persona, S.persona),
+        thinking:  _cog,
+        teamwork1: _cwPick('gate', S.coWork && S.coWork.gate),
+        teamwork2: _cwPick('dissent', S.coWork && S.coWork.dissent),
+        teamwork3: _cwPick('banter', S.coWork && S.coWork.banter),
+        redlines:  _vals,
+        axisIE: S.axes && S.axes.IE || '',
+        axisNS: S.axes && S.axes.NS || '',
+        axisTF: S.axes && S.axes.TF || '',
+        axisJP: S.axes && S.axes.JP || '',
+        selfGrow: S.grow === 'on',
+      };
+      if (S.ban) _idp.notCallName = S.ban;
       if (S.avatar) _idp.avatar = S.avatar;
       window.__MEMORY_BRIDGE__.identity(_idp);
     }
