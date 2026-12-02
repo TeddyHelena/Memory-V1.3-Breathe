@@ -22,8 +22,8 @@ import { createMemoryApi } from '../lib/api.js'
 import { MemoryContainer } from '../lib/container.js'
 import { MemoryWriter } from '../lib/writer.js'
 import { onboardingState } from '../lib/onboarding.js'
-import { MemoryWriter as W } from '../lib/writer.js'
-import { repairPersonaSeed } from '../lib/persona-seed.js'
+import { needsPersonaSeed } from '../lib/persona-seed.js'
+import { markOnboarded } from '../lib/onboarding.js'
 
 const V = 'MemoryV1.3-Breathe-test'
 
@@ -131,31 +131,53 @@ test('空表单：不算"认识过"，也不种（只认真的填了东西）', 
 })
 
 
-test('启动补种：hot 空 + 身份配过 ⇒ 种一次并落标记；第二次不再种', () => {
-  const { root, container } = emptyContainer()
+test('配置在、hot 层空 ⇒ 仍然要认识一遍（1124 老用户重走向导的入口）', async () => {
+  const { root, container, handler } = emptyContainer()
   try {
-    const writer = new W(container, { operator: 'assistant', allowPurge: false, quoteMode: 'enforce' })
-    const identity = { fields: { name: '小满', callName: '阿哲', role: '同行者，非助手', axes: '' } }
-    const first = repairPersonaSeed({ container, writer, identity })
-    assert.equal(first.seeded, true)
-    assert.equal(container.getIndex().hot_order.length, 9)
-    assert.ok(fs.existsSync(path.join(root, '.persona-seeded.json')), '补过必须落标记')
-
-    const second = repairPersonaSeed({ container, writer, identity })
-    assert.equal(second.seeded, false)
-    assert.equal(second.reason, 'already-marked')
-    assert.equal(container.getIndex().hot_order.length, 9, '标记在 ⇒ 不许再种')
+    // 身份早已落盘（旧向导只存了 4 个字段），且服务端**记过**同一版本 —— 老口径下 needed=false
+    fs.mkdirSync(path.join(root, 'identity'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'identity', 'profile.json'), JSON.stringify({
+      schema: 'dsh-memory-container/identity/1', updatedAt: new Date().toISOString(),
+      fields: { name: '小满', callName: '阿哲', gender: '男', relation: '同行者' }, droppedKeys: [],
+    }))
+    markOnboarded(root, V)
+    const state = await request(handler, 'GET', '/api/memory/onboarding')
+    assert.equal(state.status, 200)
+    assert.equal(state.body.data.needed, true, 'hot 层空着就必须再弹一次 —— 否则那 6 题永远补不回来')
+    assert.equal(state.body.data.reason, 'seed-missing')
+    assert.equal(needsPersonaSeed(container, { fields: { name: '小满' } }), true)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
-test('启动补种：身份没配过 ⇒ 不动手（空身份不等于"该种"）', () => {
-  const { root, container } = emptyContainer()
+test('补完之后不再弹：保存身份 ⇒ 种 9 条 ⇒ /onboarding needed=false', async () => {
+  const { root, container, handler } = emptyContainer()
   try {
-    const writer = new W(container, { operator: 'assistant', allowPurge: false, quoteMode: 'enforce' })
-    const out = repairPersonaSeed({ container, writer, identity: { fields: {} } })
-    assert.equal(out.seeded, false)
-    assert.equal(out.reason, 'identity-empty')
-    assert.equal(container.getIndex().entries.length, 0)
-    assert.equal(fs.existsSync(path.join(root, '.persona-seeded.json')), false, '没种就不许落标记')
+    fs.mkdirSync(path.join(root, 'identity'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'identity', 'profile.json'), JSON.stringify({
+      schema: 'dsh-memory-container/identity/1', updatedAt: new Date().toISOString(),
+      fields: { name: '小满', callName: '阿哲' }, droppedKeys: [],
+    }))
+    markOnboarded(root, V)
+    const put = await request(handler, 'PUT', '/api/memory/identity', { role: '同行者，非助手', tone: '短句直给' })
+    assert.equal(put.status, 200)
+    assert.equal(container.getIndex().hot_order.length, 9, '补完必须有 9 条锚点')
+    const state = await request(handler, 'GET', '/api/memory/onboarding')
+    assert.equal(state.body.data.needed, false, '锚点齐了就不该再弹')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('hot 已有锚点 ⇒ 不弹（老用户不陪跑）', async () => {
+  const { root, container, handler } = emptyContainer()
+  try {
+    fs.mkdirSync(path.join(root, 'identity'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'identity', 'profile.json'), JSON.stringify({
+      schema: 'dsh-memory-container/identity/1', updatedAt: new Date().toISOString(),
+      fields: { name: '小满', callName: '阿哲' }, droppedKeys: [],
+    }))
+    markOnboarded(root, V)
+    withExisting(root, container, { id: 'h01', layer: 'hot', hotOrder: ['h01'] })
+    const state = await request(handler, 'GET', '/api/memory/onboarding')
+    assert.equal(state.body.data.needed, false)
+    assert.equal(needsPersonaSeed(container, { fields: { name: '小满' } }), false)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })

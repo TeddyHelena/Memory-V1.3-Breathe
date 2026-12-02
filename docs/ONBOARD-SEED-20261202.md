@@ -24,7 +24,8 @@
 | `src/api.ts` `PUT /identity` | 身份落盘后收尾：① `markOnboarded` 记下这个版本已认识；② hot 层为空时种 9 条锚点。失败写宿主日志，**不再静默** |
 | `src/client/ui/01-Memory.html` `handoff()` | 把 10 题全量映射成身份字段（见下表），不再只发 4 个 |
 | `src/persona-seed.ts` | 判空口径从「容器为空」改为「**hot_order 为空**」：只加不删，绝不覆盖 |
-| `src/persona-seed.ts` + `src/index.ts` | 新增启动补种 `repairPersonaSeed`：给**已经装过 1124 的用户**补一次。条件三条——没补过（`.persona-seeded.json`）、身份配过、hot 为空；⛔ 永不抛到启动路径 |
+| `src/persona-seed.ts` + `api.ts` + `index.ts` | 新增 `needsPersonaSeed`：**身份配过、hot 却为空 ⇒ 仍然要认识一遍**（`reason: 'seed-missing'`）。这是 1124 老用户重走向导的入口 |
+| ~~启动补种~~ | **取消**。先补种 ⇒ hot 不再空 ⇒ 向导永远不弹 ⇒ 那 6 题再也问不回来。宁可弹一次向导，也不静默补个残缺人格 |
 
 ### 向导答案 → 身份字段
 
@@ -44,11 +45,12 @@
 
 ## 三 · 验证
 
-- 新增 `test/onboard-seed.test.mjs` 6 条：
+- 新增 `test/onboard-seed.test.mjs` 7 条：
   空容器保存身份 ⇒ 9 条 hot + 进 hot_order + 内容来自配置；重复保存幂等；
   hot 已有锚点不种；longterm 有数据而 hot 为空 ⇒ 补种且原有记忆不动；
-  启动补种落标记、二次跳过；身份为空不动手。
-- 真实容器：`repairPersonaSeed` 为 no-op（`hot-not-empty`），204 条不变、不落标记。
+  身份配过 + hot 空 ⇒ `/onboarding` 返回 needed=true / reason=seed-missing；
+  补完 ⇒ needed=false；hot 有锚点 ⇒ 不弹。
+- 真实容器：`needsPersonaSeed` = false（hot 非空），204 条不变；向导不会弹。
 - `npm run verify` = **0**（693/693）。
 
 ## 四 · 边界
@@ -58,15 +60,11 @@
   哪天真切回 React 面板，`toContract()` 必须改成落文案，否则锚点会变成"peer 型人格"。
 - 版本号与出包：等作者统一拍（同一条未发版线）。
 
-## 五 · 发版时要记得的一件事（作者 2026-12-02 拍板：让 Ryan 重走一遍向导）
+## 五 · 让 Ryan 重走向导（作者 2026-12-02 拍板）
 
-向导弹不弹，看的是**服务端 `.onboarded` 里记的版本** vs `PRODUCT.productVersion`
-（`MemoryV1.3-Breathe`，与包版本无关）。所以升级包里要让 Ryan 重走，得保证这一条成立：
+**不用手动清 `.onboarded`，也不用改 `PRODUCT.productVersion`。**
+判据里多了一条 `needsPersonaSeed`：身份配过、hot 层为空 ⇒ `needed=true`（`seed-missing`）。
+Ryan 升级后一开「记忆」面板就会弹向导，答完 10 题 ⇒ 身份全量落盘 ⇒ `PUT /identity` 种 9 条锚点。
 
-- 他的容器里**没有** `.onboarded`（他就是被这个 bug 坑的那批：向导从不调 `POST /onboarding`，
-  服务端从没记过）⇒ 升级后自动弹，✅ 不用额外动作，但发版前要确认一次；
-- 如果他更早的版本被记过 ⇒ 版本字符串没变就不会弹 ⇒ 安装步骤里加一行清掉：
-  `rm -f "<容器根>/.onboarded"`，重启后弹。
-
-⛔ 不建议为此去改 `PRODUCT.productVersion`：那会让**所有**老用户（包括我们自己）都重走一遍向导，
-而他们的 hot 层本来就完整，纯噪声。
+老用户（hot 层完整）不受影响：`needsPersonaSeed` 为 false，`onboardingState` 仍是 same-version ⇒ 不弹。
+发版时只需确认一件事：**别在安装包里顺手帮用户把 hot 锚点种上**，否则向导又不会弹。

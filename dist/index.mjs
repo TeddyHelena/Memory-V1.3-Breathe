@@ -5342,16 +5342,6 @@ function markOnboarded(root, currentVersion, at = /* @__PURE__ */ new Date()) {
 	};
 }
 // src/persona-seed.ts
-/**
-* 首次安装的 hot 人格锚点种子（「认识一下」完成后写入）
-*
-* 背景（2026-11-24）：引导收集了 identity 的 20+ 字段，但代码里**没有任何一条**
-* 把这些字段变成记忆条目 —— 新用户 hot 层恒为 0，球上只有蓝点（长期层）。
-* 我们自己的 h01–h09 是历史手工写的，发行版没有对应逻辑。
-*
-* ⛔ 只在**空容器**上种：已有任何条目就跳过，绝不覆盖用户数据。
-* ⛔ 幂等：同一次安装重复调用只种一次。
-*/
 const ANCHOR_TAGS = ["人格锚点", "Breathe"];
 function pick(f, keys, fallback) {
 	for (const k of keys) {
@@ -5475,44 +5465,21 @@ function seedHotAnchors(deps) {
 		ids
 	};
 }
-/** 补种标记：⛔ 只补一次。用户以后自己删光 hot，也不许每次启动又长回来。 */
-const SEED_MARKER = ".persona-seeded.json";
 /**
-* 【2026-12-02】启动补种 —— 修「已经装过 1124 的用户」。
+* 【2026-12-02】「配置在、但没变成锚点」⇒ 仍然要认识一遍。
 *
-* 1124 里线上面板走 iframe HTML：向导只调 `PUT /identity`，从不调 `POST /onboarding`，
-* 而种锚点的唯一触发点就在后者 ⇒ 这批用户的 hot 层**一条锚点都没有**。
-* 新装已经在 `PUT /identity` 里收尾；升级过来的老用户没人再会保存一次身份，
-* 所以启动时补一次：
-*   · 没有补种标记（只跑一次，不是每次启动都种）；
-*   · 身份配过（name / callName 至少一个非空）；
-*   · hot 层为空（`seedHotAnchors` 自己判，已有锚点一律跳过）。
-* 成功才落标记；hot 非空/身份空都不落 —— 那不是"补过"，是"本来就不该种"。
+* 这是 1124 老用户**重走向导**的入口：他们的身份早落盘了，
+* 可 hot 层一条锚点都没有（向导从不触发种锚点）。判据三条同时成立才算：
+*   ① 身份配过（name / callName 至少一个非空）；
+*   ② hot 层为空（`hot_order` 里一条都没有）；
+*   ③ 由调用方并入 `onboardingState.needed`（这里只说"该不该补"，不改状态文件）。
+* ⛔ 为什么不顺手在这一步补种：补完 hot 就不再是空 ⇒ 向导永远不弹 ⇒
+*    那 6 题从没落过盘的答案**再也问不回来**。宁可弹一次向导，也不许静默补个残缺人格。
 */
-function repairPersonaSeed(deps) {
-	const { container, identity } = deps;
-	const root = container.root;
-	if (fs.existsSync(path.join(root, SEED_MARKER))) return {
-		seeded: false,
-		reason: "already-marked"
-	};
+function needsPersonaSeed(container, identity) {
 	const fields = identity?.fields ?? {};
-	if (!["name", "callName"].some((k) => String(fields[k] ?? "").trim().length > 0)) return {
-		seeded: false,
-		reason: "identity-empty"
-	};
-	const out = seedHotAnchors(deps);
-	if (out.seeded) try {
-		fs.writeFileSync(path.join(root, SEED_MARKER), JSON.stringify({
-			at: (/* @__PURE__ */ new Date()).toISOString(),
-			ids: out.ids ?? []
-		}, null, 2) + "\n");
-	} catch {}
-	return {
-		seeded: out.seeded,
-		reason: out.reason,
-		ids: out.ids
-	};
+	if (!["name", "callName"].some((k) => String(fields[k] ?? "").trim().length > 0)) return false;
+	return (container.getIndex().hot_order ?? []).length === 0;
 }
 // src/identity.ts
 /**
@@ -6408,10 +6375,21 @@ function createMemoryApi(container, opts) {
 		routes.push({
 			method: "GET",
 			path: "/onboarding",
+			/**
+			* 【2026-12-02】除了「没认识过/版本变了」，还多一条：
+			* **身份配过、hot 层却是空的** ⇒ 仍然要认识一遍。
+			* 这正是 1124 老用户的处境：向导答了 10 题，身份落了盘，hot 一条锚点都没有。
+			* ⛔ 不在这里顺手补种：补完 hot 就不空了 ⇒ 向导永远不弹 ⇒ 那 6 题再也问不回来。
+			*/
 			handler: (_req, res) => {
+				const state = onboardingState(root, version);
 				sendJson(res, 200, {
 					ok: true,
-					data: onboardingState(root, version)
+					data: needsPersonaSeed(container, readIdentity(root)) && !state.needed ? {
+						...state,
+						needed: true,
+						reason: "seed-missing"
+					} : state
 				});
 			}
 		});
@@ -14008,24 +13986,6 @@ function apply(ctx, config) {
 		onWrite: () => invalidateHotCache()
 	});
 	/**
-	* ── 【2026-12-02】首装补种（只补一次）：认识一下的配置必须真的进 hot 层 ─────────
-	*
-	* 1124 的老 bug：线上面板走 iframe HTML，向导只调 `PUT /identity`，**从不调** `POST /onboarding`
-	* ⇒ 种锚点的唯一触发点从未执行，这批用户 hot 层一条都没有。
-	* 新装已在 `PUT /identity` 收尾；升级过来的老用户不会再保存身份，只能启动时补一次。
-	* ⛔ 只加不删；有补种标记就跳过；hot 非空跳过；⚠️ 永不抛到启动路径。
-	*/
-	if (config.containerRoot) try {
-		const seeded = repairPersonaSeed({
-			container,
-			writer,
-			identity: readIdentity(config.containerRoot)
-		});
-		if (seeded.seeded) logger.info(`[persona-seed] 首装补种 ${seeded.ids?.length ?? 0} 条 hot 锚点（1124 修复）`);
-	} catch (e) {
-		logger.warn(`[persona-seed] 启动补种失败（不影响启动）：${e instanceof Error ? e.message : String(e)}`);
-	}
-	/**
 	* ── 【P0-1 / P0-2 / P0-4 · 2026-10-18】宿主写入上下文（唯一口径）────────────
 	* · 会话 id：优先 `exec.agent.session.id`（调用方上下文），退回进程级 `currentSessionId`；
 	* · 模型传的 `source_session` **一律丢弃**（P0-2）；
@@ -15123,7 +15083,7 @@ function apply(ctx, config) {
 					deliveredCounts: () => injectionLedger.deliveredCounts(),
 					chainPlan: config.publicNotice ? () => emptyDecayPlan() : !config.chainJudge ? void 0 : () => chainPlanForToday(true),
 					uiHtml: () => buildExactUiHtml({
-						onboardingNeeded: onboardingState(config.containerRoot, PRODUCT.productVersion).needed,
+						onboardingNeeded: onboardingState(config.containerRoot, PRODUCT.productVersion).needed || needsPersonaSeed(container, readIdentity(config.containerRoot)),
 						container,
 						subjects,
 						ledger: injectionLedger,

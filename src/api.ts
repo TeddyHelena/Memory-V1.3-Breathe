@@ -27,7 +27,7 @@ import { buildMemoryGraph } from './graph.js'
 import { isInScope, memoryScope, temporalState } from './policy.js'
 import { listFallbackFields } from './contract/fields.js'
 import { markOnboarded, onboardingState } from './onboarding.js'
-import { seedHotAnchors } from './persona-seed.js'
+import { needsPersonaSeed, seedHotAnchors } from './persona-seed.js'
 import { readIdentity, writeIdentity } from './identity.js'
 import { makeRevisionProbe } from './hot-invalidation.js'
 import type { MemoryScopeContext } from './types.js'
@@ -350,7 +350,17 @@ export function createMemoryApi(container: MemoryContainer, opts: {
     routes.push({
       method: 'GET',
       path: '/onboarding',
-      handler: (_req, res) => { sendJson(res, 200, { ok: true, data: onboardingState(root, version) }) },
+      /**
+       * 【2026-12-02】除了「没认识过/版本变了」，还多一条：
+       * **身份配过、hot 层却是空的** ⇒ 仍然要认识一遍。
+       * 这正是 1124 老用户的处境：向导答了 10 题，身份落了盘，hot 一条锚点都没有。
+       * ⛔ 不在这里顺手补种：补完 hot 就不空了 ⇒ 向导永远不弹 ⇒ 那 6 题再也问不回来。
+       */
+      handler: (_req, res) => {
+        const state = onboardingState(root, version)
+        const missing = needsPersonaSeed(container, readIdentity(root))
+        sendJson(res, 200, { ok: true, data: missing && !state.needed ? { ...state, needed: true, reason: 'seed-missing' } : state })
+      },
     })
     if (opts.suggest) {
       routes.push({

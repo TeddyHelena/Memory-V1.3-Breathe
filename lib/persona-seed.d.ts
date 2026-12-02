@@ -28,26 +28,17 @@ export declare function seedHotAnchors(deps: {
     ids?: string[];
 };
 /**
- * 【2026-12-02】启动补种 —— 修「已经装过 1124 的用户」。
+ * 【2026-12-02】「配置在、但没变成锚点」⇒ 仍然要认识一遍。
  *
- * 1124 里线上面板走 iframe HTML：向导只调 `PUT /identity`，从不调 `POST /onboarding`，
- * 而种锚点的唯一触发点就在后者 ⇒ 这批用户的 hot 层**一条锚点都没有**。
- * 新装已经在 `PUT /identity` 里收尾；升级过来的老用户没人再会保存一次身份，
- * 所以启动时补一次：
- *   · 没有补种标记（只跑一次，不是每次启动都种）；
- *   · 身份配过（name / callName 至少一个非空）；
- *   · hot 层为空（`seedHotAnchors` 自己判，已有锚点一律跳过）。
- * 成功才落标记；hot 非空/身份空都不落 —— 那不是"补过"，是"本来就不该种"。
+ * 这是 1124 老用户**重走向导**的入口：他们的身份早落盘了，
+ * 可 hot 层一条锚点都没有（向导从不触发种锚点）。判据三条同时成立才算：
+ *   ① 身份配过（name / callName 至少一个非空）；
+ *   ② hot 层为空（`hot_order` 里一条都没有）；
+ *   ③ 由调用方并入 `onboardingState.needed`（这里只说"该不该补"，不改状态文件）。
+ * ⛔ 为什么不顺手在这一步补种：补完 hot 就不再是空 ⇒ 向导永远不弹 ⇒
+ *    那 6 题从没落过盘的答案**再也问不回来**。宁可弹一次向导，也不许静默补个残缺人格。
  */
-export declare function repairPersonaSeed(deps: {
-    container: MemoryContainer;
-    writer?: MemoryWriter;
-    identity?: {
-        fields?: IdentityFields;
-    };
-}): {
-    seeded: boolean;
-    reason?: string;
-    ids?: string[];
-};
+export declare function needsPersonaSeed(container: MemoryContainer, identity?: {
+    fields?: IdentityFields;
+}): boolean;
 export {};

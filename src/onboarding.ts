@@ -35,7 +35,7 @@ export interface OnboardingState {
   /** 上次走过的时刻（ISO，没有则 null） */
   onboardedAt: string | null
   /** 判定依据（可读出口：⛔ 不许让"为什么弹/不弹"无从查起） */
-  reason: 'first-install' | 'version-changed' | 'same-version' | 'unreadable' | 'no-version'
+  reason: 'first-install' | 'version-changed' | 'same-version' | 'unreadable' | 'no-version' | 'seed-missing'
 }
 
 function fileOf(root: string): string {
