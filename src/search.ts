@@ -33,6 +33,21 @@ const STOPWORDS = new Set([
   '我们', '你们', '他们', '这个', '那个', '一个', '什么', '怎么', '如何',
 ])
 
+/**
+ * 归档层检索降权系数（乘数）。验收边界的离线标定见
+ * docs/BREATHE-ARCHIVE-VISIBILITY_20261226.md：在真实容器副本上取归档活跃条目
+ * 的标题做探针，0.20 时仅 11/12 能进 topK=5，0.25 时 12/12 可找回；再小会把
+ * 强匹配归档压出默认结果。1.0 = 不降权（回滚锚）；0 = 等价隐藏，不要拿它代替
+ * searchArchive，免得「降权」和「关闭」两个概念混在一起。
+ */
+export const DEFAULT_ARCHIVE_PENALTY = 0.25
+
+function effectiveArchivePenalty(value: number | undefined): number {
+  const n = value === undefined ? DEFAULT_ARCHIVE_PENALTY : Number(value)
+  if (!Number.isFinite(n)) return DEFAULT_ARCHIVE_PENALTY
+  return Math.max(0, Math.min(1, n))
+}
+
 /** 导出供基准测试和后续本地向量混排复用。 */
 function tokenize(text: string): string[] {
   const words: string[] = []
@@ -186,16 +201,45 @@ export function searchLongterm(
     enableLexicon?: boolean
     /** 每次查询最多附加几条扩展查询（上限，防止把一次检索放大成风暴） */
     maxExtraQueries?: number
+    /**
+     * 归档层得分乘数（只影响 layer==='archive' 的命中，最后统一乘、在 topK 截断前排）。
+     * 默认 0.25；传 1.0 = 不降权回滚；出界/非法会夹到 [0,1] 或回落默认。
+     */
+    archivePenalty?: number
   } = {},
 ): MemorySearchHit[] {
   const topK = Math.max(1, Math.min(50, Math.floor(opts.topK ?? 5)))
+  const archivePenalty = effectiveArchivePenalty(opts.archivePenalty)
 
   // ── 语料只构建一次，base 与全部扩展查询共用（v1.1 增量③ 修复）──────────
-  // 原实现把「构建文档集 + 统计全量 df」放在**每个查询**里重做一遍，
-  // 而同义扩展会把一次检索放大成最多 5 次 → 2000 条端到端实测 219.93ms（验收线 200ms）。
-  // 这两件事都与查询无关：文档集只依赖索引与过滤条件，df 只依赖文档集。
-  const corpus = buildSearchCorpus(container, opts)
-  const base = scoreFromCorpus(corpus, [...new Set(tokenize(query))], query, topK)
+  // 归档可见性：长期层与归档层**分开打分再合并**，不是混进一个 BM25 语料。
+  // 混语料会改变长期层的 df / 平均文档长度，即使归档命中乘 0 也会让长期层内部
+  // 相对名次漂移（真实容器12探针实测最多7/12条探针的相对序被改）。分开后，
+  // 长期层得分与 searchArchive=false 时逐字一致；归档只在独立语料里按自己的
+  // df 打分、乘降权系数后参与同一次 topK 合并。两个语料仍各自进增量缓存。
+  const requested = new Set((opts.layerFilter ?? ['longterm']).filter((l): l is 'longterm' | 'archive' => l === 'longterm' || l === 'archive'))
+  if (requested.size === 0) return []
+  const corpora: Array<{ corpus: SearchCorpus; penalty: number }> = []
+  if (requested.has('longterm') && requested.has('archive')) {
+    corpora.push({ corpus: buildSearchCorpus(container, { ...opts, layerFilter: ['longterm'] }), penalty: 1 })
+    corpora.push({ corpus: buildSearchCorpus(container, { ...opts, layerFilter: ['archive'] }), penalty: archivePenalty })
+  } else {
+    const onlyArchive = requested.has('archive')
+    corpora.push({ corpus: buildSearchCorpus(container, { ...opts, layerFilter: onlyArchive ? ['archive'] : ['longterm'] }), penalty: onlyArchive ? archivePenalty : 1 })
+  }
+  const scoreQuery = (tokens: string[], queryText: string): MemorySearchHit[] => {
+    const merged = new Map<string, MemorySearchHit>()
+    for (const { corpus, penalty } of corpora) {
+      for (const hit of scoreFromCorpus(corpus, tokens, queryText, topK, penalty)) {
+        const previous = merged.get(hit.id)
+        if (!previous || hit.score > previous.score) merged.set(hit.id, hit)
+      }
+    }
+    const out = [...merged.values()]
+    out.sort((left, right) => right.score - left.score || left.id.localeCompare(right.id))
+    return out.slice(0, topK)
+  }
+  const base = scoreQuery([...new Set(tokenize(query))], query)
   if (opts.enableLexicon === false) return base
 
   const extras = expandQuery(query, Math.max(0, opts.maxExtraQueries ?? 4))
@@ -207,7 +251,7 @@ export function searchLongterm(
   for (const extra of extras) {
     const tokens = [...new Set(tokenize(extra))]
     if (tokens.length === 0) continue
-    for (const hit of scoreFromCorpus(corpus, tokens, extra, topK)) {
+    for (const hit of scoreQuery(tokens, extra)) {
       const previous = merged.get(hit.id)
       if (!previous || hit.score > previous.score) merged.set(hit.id, hit)
     }
@@ -414,6 +458,7 @@ function scoreFromCorpus(
   queryTokens: string[],
   query: string,
   topK: number,
+  archivePenalty: number,
 ): MemorySearchHit[] {
   if (queryTokens.length === 0) return []
   const { documents, posting, averageLength } = corpus
@@ -443,7 +488,10 @@ function scoreFromCorpus(
     }
     score *= temporalWeight(doc.state)
     if (doc.frontmatter.conflict_state === 'pending') score *= 0.3
+    if (doc.meta.layer === 'archive') score *= archivePenalty
     if (score <= 0) continue
+    const reasons = recallReasons(doc, queryTokens)
+    if (doc.meta.layer === 'archive') reasons.push(`归档条目，检索得分×${archivePenalty}`)
     hits.push(withoutUndefined({
       id: doc.meta.id,
       layer: doc.meta.layer,
@@ -452,7 +500,7 @@ function scoreFromCorpus(
       score: Number(score.toFixed(4)),
       snippet: makeSnippet(doc.content, queryTokens),
       file: doc.meta.file,
-      reasons: recallReasons(doc, queryTokens),
+      reasons,
       scope: memoryScope(doc.frontmatter),
       scope_id: doc.frontmatter.scope_id,
       temporal_state: doc.state,

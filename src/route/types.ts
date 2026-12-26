@@ -11,6 +11,7 @@
  */
 
 import type { ContainerEntry, DecayType } from '../types.js'
+import { DEFAULT_ARCHIVE_PENALTY } from '../search.js'
 
 /** 召回来源（门禁只对 emergent 做硬校验） */
 export type Origin = 'directed' | 'emergent'
@@ -145,6 +146,13 @@ export interface RouteConfig {
   max_seeds: number
   max_candidates: number
   max_fanout: number
+  /**
+   * 归档可见性（Teddy 2026-10-16 拍「降权乘系数」）：动态召回与 memory_search
+   * 共用同一开关与系数，防双口径。false = 回滚为只搜 longterm。
+   */
+  searchArchive: boolean
+  /** 归档命中乘数；1.0 = 不降权回滚锚；默认 0.25（离线标定见 search.ts）。 */
+  archivePenalty: number
 }
 
 /**
@@ -186,6 +194,8 @@ export const DEFAULT_ROUTE_CONFIG: RouteConfig = {
   max_seeds: 10,
   max_candidates: 20,
   max_fanout: 60,
+  searchArchive: true,
+  archivePenalty: DEFAULT_ARCHIVE_PENALTY,
 }
 
 /** 衰减类型 → 是否参与新鲜度计算（process 豁免） */

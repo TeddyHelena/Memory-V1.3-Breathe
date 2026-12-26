@@ -61,8 +61,10 @@ declare const Config: z<Schemastery.ObjectS<NoInfer<{
     timeZone: z<string, string, "defined">;
     /** memory_search 默认 topK */
     searchTopK: z<number, number, "defined">;
-    /** 是否同时检索 archive（默认 false，只搜 longterm） */
+    /** 是否同时检索 archive（默认 true：归档仍可搜到但降权；false = 回滚为只搜 longterm） */
     searchArchive: z<boolean, boolean, "defined">;
+    /** 归档检索降权乘数（默认 0.25；1.0 = 不降权回滚锚；搜索层会夹到 [0,1]） */
+    archivePenalty: z<number, number, "defined">;
     /**
      * 库登记表（相对 containerRoot 的上一级 vault 根，或绝对路径）。
      * 空字符串 = 关闭「库文件参与检索」。默认指向 vault 根的 `_index/库登记表.md`。
@@ -250,8 +252,10 @@ declare const Config: z<Schemastery.ObjectS<NoInfer<{
     timeZone: z<string, string, "defined">;
     /** memory_search 默认 topK */
     searchTopK: z<number, number, "defined">;
-    /** 是否同时检索 archive（默认 false，只搜 longterm） */
+    /** 是否同时检索 archive（默认 true：归档仍可搜到但降权；false = 回滚为只搜 longterm） */
     searchArchive: z<boolean, boolean, "defined">;
+    /** 归档检索降权乘数（默认 0.25；1.0 = 不降权回滚锚；搜索层会夹到 [0,1]） */
+    archivePenalty: z<number, number, "defined">;
     /**
      * 库登记表（相对 containerRoot 的上一级 vault 根，或绝对路径）。
      * 空字符串 = 关闭「库文件参与检索」。默认指向 vault 根的 `_index/库登记表.md`。

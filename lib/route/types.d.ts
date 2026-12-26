@@ -153,6 +153,13 @@ export interface RouteConfig {
     max_seeds: number;
     max_candidates: number;
     max_fanout: number;
+    /**
+     * 归档可见性（Teddy 2026-10-16 拍「降权乘系数」）：动态召回与 memory_search
+     * 共用同一开关与系数，防双口径。false = 回滚为只搜 longterm。
+     */
+    searchArchive: boolean;
+    /** 归档命中乘数；1.0 = 不降权回滚锚；默认 0.25（离线标定见 search.ts）。 */
+    archivePenalty: number;
 }
 /**
  * 甲方案：`w2_pri = 0`。

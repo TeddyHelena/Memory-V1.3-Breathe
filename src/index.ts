@@ -82,7 +82,7 @@ import {
   stripFrontmatter,
 } from './persona.js'
 import { isInScope, memoryScope, temporalState } from './policy.js'
-import { searchLongterm, withoutUndefined } from './search.js'
+import { DEFAULT_ARCHIVE_PENALTY, searchLongterm, withoutUndefined } from './search.js'
 import { loadVaultRegistry, scoreRegistry, type RegistryEntry } from './vault-registry.js'
 import { Router } from './route/router.js'
 import { RouteObservations, type QuerySource } from './route/observation.js'
@@ -134,8 +134,10 @@ const Config = z.object({
   timeZone: z.string().default('Asia/Shanghai'),
   /** memory_search 默认 topK */
   searchTopK: z.number().default(5),
-  /** 是否同时检索 archive（默认 false，只搜 longterm） */
-  searchArchive: z.boolean().default(false),
+  /** 是否同时检索 archive（默认 true：归档仍可搜到但降权；false = 回滚为只搜 longterm） */
+  searchArchive: z.boolean().default(true),
+  /** 归档检索降权乘数（默认 0.25；1.0 = 不降权回滚锚；搜索层会夹到 [0,1]） */
+  archivePenalty: z.number().default(DEFAULT_ARCHIVE_PENALTY),
   /**
    * 库登记表（相对 containerRoot 的上一级 vault 根，或绝对路径）。
    * 空字符串 = 关闭「库文件参与检索」。默认指向 vault 根的 `_index/库登记表.md`。
@@ -694,9 +696,13 @@ function apply(ctx: any, config: any) {
   // ⛔ 权重**随开关一起换**：开关关着 ⇒ 逐字用冻结权重（w2_pri=0，行为与接线前相同）；
   //    开关打开 ⇒ 用标定权重（w2_pri=0.2）—— 否则 priority 会从 0.6 掉到 0.2 而没人处理，
   //    那正是"只换条曲线、权重不管"，标定集上会**掉一条命中**（12→11）。
-  const routeConfig = config.freshFromTurnClock
-    ? { ...DEFAULT_ROUTE_CONFIG, weights: { ...E3_WEIGHTS } }
-    : DEFAULT_ROUTE_CONFIG
+  const routeConfig = {
+    ...(config.freshFromTurnClock
+      ? { ...DEFAULT_ROUTE_CONFIG, weights: { ...E3_WEIGHTS } }
+      : DEFAULT_ROUTE_CONFIG),
+    searchArchive: Boolean(config.searchArchive),
+    archivePenalty: config.archivePenalty,
+  }
   const router = config.enableRoute ? new Router(container, routeConfig) : null
   // 【V1.4-P0】只读路由观测。状态按会话/轮次/已提交 user/message 校验；
   // 显式读取当前会话的 RouteState，不再依赖进程级“最后说话的人”。
@@ -1697,6 +1703,7 @@ function apply(ctx: any, config: any) {
             const hits = searchLongterm(container, args.query, {
               topK,
               layerFilter: config.searchArchive ? ['longterm', 'archive'] : ['longterm'],
+              archivePenalty: config.archivePenalty,
               scopeContext,
               enableLexicon: config.enableLexicon,
             })
@@ -2349,6 +2356,7 @@ output: {
               maxHotEntries: config.maxHotEntries,
               personaMode: config.personaMode,
               searchArchive: Boolean(config.searchArchive),
+              archivePenalty: config.archivePenalty,
               verifyUserQuote: Boolean(config.verifyUserQuote),
             },
             fresh_params: {

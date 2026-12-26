@@ -10451,6 +10451,19 @@ const STOPWORDS = /* @__PURE__ */ new Set([
 	"怎么",
 	"如何"
 ]);
+/**
+* 归档层检索降权系数（乘数）。验收边界的离线标定见
+* docs/BREATHE-ARCHIVE-VISIBILITY_20261226.md：在真实容器副本上取归档活跃条目
+* 的标题做探针，0.20 时仅 11/12 能进 topK=5，0.25 时 12/12 可找回；再小会把
+* 强匹配归档压出默认结果。1.0 = 不降权（回滚锚）；0 = 等价隐藏，不要拿它代替
+* searchArchive，免得「降权」和「关闭」两个概念混在一起。
+*/
+const DEFAULT_ARCHIVE_PENALTY = .25;
+function effectiveArchivePenalty(value) {
+	const n = value === void 0 ? DEFAULT_ARCHIVE_PENALTY : Number(value);
+	if (!Number.isFinite(n)) return DEFAULT_ARCHIVE_PENALTY;
+	return Math.max(0, Math.min(1, n));
+}
 /** 导出供基准测试和后续本地向量混排复用。 */
 function tokenize(text) {
 	const words = [];
@@ -10546,8 +10559,46 @@ function recallReasons(doc, queryTokens) {
 */
 function searchLongterm(container, query, opts = {}) {
 	const topK = Math.max(1, Math.min(50, Math.floor(opts.topK ?? 5)));
-	const corpus = buildSearchCorpus(container, opts);
-	const base = scoreFromCorpus(corpus, [...new Set(tokenize(query))], query, topK);
+	const archivePenalty = effectiveArchivePenalty(opts.archivePenalty);
+	const requested = new Set((opts.layerFilter ?? ["longterm"]).filter((l) => l === "longterm" || l === "archive"));
+	if (requested.size === 0) return [];
+	const corpora = [];
+	if (requested.has("longterm") && requested.has("archive")) {
+		corpora.push({
+			corpus: buildSearchCorpus(container, {
+				...opts,
+				layerFilter: ["longterm"]
+			}),
+			penalty: 1
+		});
+		corpora.push({
+			corpus: buildSearchCorpus(container, {
+				...opts,
+				layerFilter: ["archive"]
+			}),
+			penalty: archivePenalty
+		});
+	} else {
+		const onlyArchive = requested.has("archive");
+		corpora.push({
+			corpus: buildSearchCorpus(container, {
+				...opts,
+				layerFilter: onlyArchive ? ["archive"] : ["longterm"]
+			}),
+			penalty: onlyArchive ? archivePenalty : 1
+		});
+	}
+	const scoreQuery = (tokens, queryText) => {
+		const merged = /* @__PURE__ */ new Map();
+		for (const { corpus, penalty } of corpora) for (const hit of scoreFromCorpus(corpus, tokens, queryText, topK, penalty)) {
+			const previous = merged.get(hit.id);
+			if (!previous || hit.score > previous.score) merged.set(hit.id, hit);
+		}
+		const out = [...merged.values()];
+		out.sort((left, right) => right.score - left.score || left.id.localeCompare(right.id));
+		return out.slice(0, topK);
+	};
+	const base = scoreQuery([...new Set(tokenize(query))], query);
 	if (opts.enableLexicon === false) return base;
 	const extras = expandQuery(query, Math.max(0, opts.maxExtraQueries ?? 4));
 	if (extras.length === 0) return base;
@@ -10556,7 +10607,7 @@ function searchLongterm(container, query, opts = {}) {
 	for (const extra of extras) {
 		const tokens = [...new Set(tokenize(extra))];
 		if (tokens.length === 0) continue;
-		for (const hit of scoreFromCorpus(corpus, tokens, extra, topK)) {
+		for (const hit of scoreQuery(tokens, extra)) {
 			const previous = merged.get(hit.id);
 			if (!previous || hit.score > previous.score) merged.set(hit.id, hit);
 		}
@@ -10688,7 +10739,7 @@ function buildSearchCorpusIncremental(container, opts, prev, key) {
 *     （下方 `if (tf === 0) continue` 的等价形式），故候选集一致；
 *   - 公式、排序、截断完全照搬。
 */
-function scoreFromCorpus(corpus, queryTokens, query, topK) {
+function scoreFromCorpus(corpus, queryTokens, query, topK, archivePenalty) {
 	if (queryTokens.length === 0) return [];
 	const { documents, posting, averageLength } = corpus;
 	if (documents.length === 0) return [];
@@ -10714,7 +10765,10 @@ function scoreFromCorpus(corpus, queryTokens, query, topK) {
 		}
 		score *= temporalWeight(doc.state);
 		if (doc.frontmatter.conflict_state === "pending") score *= .3;
+		if (doc.meta.layer === "archive") score *= archivePenalty;
 		if (score <= 0) continue;
+		const reasons = recallReasons(doc, queryTokens);
+		if (doc.meta.layer === "archive") reasons.push(`归档条目，检索得分×${archivePenalty}`);
 		hits.push(withoutUndefined({
 			id: doc.meta.id,
 			layer: doc.meta.layer,
@@ -10723,7 +10777,7 @@ function scoreFromCorpus(corpus, queryTokens, query, topK) {
 			score: Number(score.toFixed(4)),
 			snippet: makeSnippet(doc.content, queryTokens),
 			file: doc.meta.file,
-			reasons: recallReasons(doc, queryTokens),
+			reasons,
 			scope: memoryScope(doc.frontmatter),
 			scope_id: doc.frontmatter.scope_id,
 			temporal_state: doc.state,
@@ -10892,7 +10946,9 @@ function directed(ctx, query, topK = 12) {
 	const hits = searchLongterm(ctx.container, query, {
 		topK,
 		scopeContext: ctx.scopeContext,
-		now: ctx.now
+		now: ctx.now,
+		layerFilter: ctx.config.searchArchive ? ["longterm", "archive"] : ["longterm"],
+		archivePenalty: ctx.config.archivePenalty
 	});
 	for (const h of hits) {
 		if (seen.has(h.id)) continue;
@@ -11007,7 +11063,9 @@ const DEFAULT_ROUTE_CONFIG = {
 	keep_alive_priority: 90,
 	max_seeds: 10,
 	max_candidates: 20,
-	max_fanout: 60
+	max_fanout: 60,
+	searchArchive: true,
+	archivePenalty: DEFAULT_ARCHIVE_PENALTY
 };
 /** 衰减类型 → 是否参与新鲜度计算（process 豁免） */
 function isFreshExempt(decayType) {
@@ -13471,8 +13529,10 @@ const Config = z.object({
 	timeZone: z.string().default("Asia/Shanghai"),
 	/** memory_search 默认 topK */
 	searchTopK: z.number().default(5),
-	/** 是否同时检索 archive（默认 false，只搜 longterm） */
-	searchArchive: z.boolean().default(false),
+	/** 是否同时检索 archive（默认 true：归档仍可搜到但降权；false = 回滚为只搜 longterm） */
+	searchArchive: z.boolean().default(true),
+	/** 归档检索降权乘数（默认 0.25；1.0 = 不降权回滚锚；搜索层会夹到 [0,1]） */
+	archivePenalty: z.number().default(DEFAULT_ARCHIVE_PENALTY),
 	/**
 	* 库登记表（相对 containerRoot 的上一级 vault 根，或绝对路径）。
 	* 空字符串 = 关闭「库文件参与检索」。默认指向 vault 根的 `_index/库登记表.md`。
@@ -13935,10 +13995,14 @@ function apply(ctx, config) {
 	const checksum = container.checksumStatus();
 	if (checksum.mismatch.length > 0) logger.error(`⚠️ 条目正文校验和不符 ${checksum.mismatch.length} 处（正文被改动而校验和没跟上）。前几处：${checksum.mismatch.slice(0, 3).join(" ｜ ")}`);
 	logger.info(`正文完整性：验过 ${checksum.verified} 条 ／ 不符 ${checksum.mismatch.length} 条 ／ 不可验证 ${checksum.unverifiable} 条（旧格式或无值）`);
-	const routeConfig = config.freshFromTurnClock ? {
-		...DEFAULT_ROUTE_CONFIG,
-		weights: { ...E3_WEIGHTS }
-	} : DEFAULT_ROUTE_CONFIG;
+	const routeConfig = {
+		...config.freshFromTurnClock ? {
+			...DEFAULT_ROUTE_CONFIG,
+			weights: { ...E3_WEIGHTS }
+		} : DEFAULT_ROUTE_CONFIG,
+		searchArchive: Boolean(config.searchArchive),
+		archivePenalty: config.archivePenalty
+	};
 	const router = config.enableRoute ? new Router(container, routeConfig) : null;
 	const routeObservations = router ? new RouteObservations((message) => logger.warn(message)) : void 0;
 	const observeRoute = (assembly, state, currentSessionId, result) => {
@@ -14778,6 +14842,7 @@ function apply(ctx, config) {
 				const hits = searchLongterm(container, args.query, {
 					topK,
 					layerFilter: config.searchArchive ? ["longterm", "archive"] : ["longterm"],
+					archivePenalty: config.archivePenalty,
 					scopeContext,
 					enableLexicon: config.enableLexicon
 				});
@@ -15508,6 +15573,7 @@ function apply(ctx, config) {
 							maxHotEntries: config.maxHotEntries,
 							personaMode: config.personaMode,
 							searchArchive: Boolean(config.searchArchive),
+							archivePenalty: config.archivePenalty,
 							verifyUserQuote: Boolean(config.verifyUserQuote)
 						},
 						fresh_params: {
