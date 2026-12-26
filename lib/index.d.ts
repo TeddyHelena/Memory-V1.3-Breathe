@@ -27,8 +27,8 @@
  */
 import z from '@deepseek-ai/schemastery';
 export declare const PRODUCT: {
-    readonly package: "0.16.3+breathe.1124";
-    readonly productVersion: "MemoryV1.3-Breathe";
+    readonly package: "0.16.3+breathe.1226";
+    readonly productVersion: "Memory-V1.3-Breathe（1226）";
     readonly baseline: "MemoryV1.3";
 };
 /** Cordis 插件名（loader diagnostics 使用） */

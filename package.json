@@ -1,7 +1,7 @@
 {
   "name": "dsh-memory-container",
-  "version": "0.16.3+breathe.1124",
-  "description": "MemoryV1.3-Breathe + UI: local memory container (B1 + four-lens UI + identity/packaging)",
+  "version": "0.16.3+breathe.1226",
+  "description": "Memory-V1.3-Breathe（1226） + UI: local memory container (B1 + four-lens UI + identity/packaging)",
   "private": true,
   "type": "module",
   "main": "lib/index.js",

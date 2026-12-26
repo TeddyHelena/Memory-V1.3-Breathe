@@ -13560,8 +13560,8 @@ function createCompressor(llm, config, logger) {
 /** 【goal ④】每日自检的问询间隔：10 分钟（问询不写盘；真写只在换日之后一次） */
 const DECAY_DAILY_CHECK_MS = 6e5;
 const PRODUCT = {
-	package: "0.16.3+breathe.1124",
-	productVersion: "MemoryV1.3-Breathe",
+	package: "0.16.3+breathe.1226",
+	productVersion: "Memory-V1.3-Breathe（1226）",
 	baseline: "MemoryV1.3"
 };
 /** Cordis 插件名（loader diagnostics 使用） */

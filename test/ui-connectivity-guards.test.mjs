@@ -42,9 +42,9 @@ test('后端：entry-activate 路由与 writer.activate 存在', () => {
   assert.match(read('src/writer.ts'), /activate\(id: string\)/)
 })
 
-test('版本身份：0.16.3 / MemoryV1.3-Breathe', () => {
-  assert.match(read('src/index.ts'), /package: '0\.16\.3(\+breathe\.[0-9.]+)?'/)
-  assert.match(read('src/index.ts'), /productVersion: 'MemoryV1\.3-Breathe'/)
+test('版本身份：0.16.3+breathe.1226 / Memory-V1.3-Breathe（1226）', () => {
+  assert.match(read('src/index.ts'), /package: '0\.16\.3\+breathe\.1226'/)
+  assert.match(read('src/index.ts'), /productVersion: 'Memory-V1\.3-Breathe（1226）'/)
 })
 
 test('分位口径：QUANTILE 5%', () => {

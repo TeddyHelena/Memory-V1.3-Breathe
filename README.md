@@ -1,6 +1,6 @@
 # dsh-memory-container
 
-DeepSeek Harness 的本地记忆容器插件。产品名 **MemoryV1.3-Breathe**，包版本 `0.16.3+breathe.1120.4`。
+DeepSeek Harness 的本地记忆容器插件。产品名 **Memory-V1.3-Breathe（1226）**，包版本 `0.16.3+breathe.1226`。
 
 一句话：把「记忆」落成**可读可审的 md 文件 + 派生索引**，写入走单写者事务，衰减走「链级判据 + 档位渲染」。
 索引是派生物，**文件才是唯一真源** —— 这句话是后面所有修复的判据。
