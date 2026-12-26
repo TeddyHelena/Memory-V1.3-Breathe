@@ -41,6 +41,7 @@
 | `gen-onboarding-options.mjs` | **按名直调** | 从原型**机械生成**「认识一下」向导的选项数据（⛔ 不手抄）。 | · | 1 | · | · |
 | `index-format-bench.mjs` | **按名直调** | index-format-bench.mjs —— 索引落盘格式的**判定实验**（Ledger · L-5） | · | 1 | · | 1 |
 | `injection-bytes.mjs` | `npm run injection-bytes` | ⭐ **每轮注入字符/token 的测量器**（2026-10-15 建） | 1 | · | 1 | · |
+| `injection-quality.mjs` | `node scripts/injection-quality.mjs --container <目录>` | V1.4 动态注入装配与可信轮次的离线质量报告 | · | 1 | · | 1 |
 | `lite-baseline.mjs` | `npm run lite-baseline` | **MemoryV1.3-Lite · 规模基线快照**（可复跑） | 1 | 6 | 1 | 3 |
 | `lock-race.mjs` | **按名直调** | lock-race.mjs —— 跨进程写锁的**竞争台子**（Ledger · L-7） | · | 1 | 1 | 1 |
 | `longrun-drift.mjs` | **按名直调** | longrun-drift.mjs —— 长任务漂移专项压测（2026-10-07 建） | · | 3 | 4 | 1 |

@@ -85,6 +85,7 @@ import { isInScope, memoryScope, temporalState } from './policy.js'
 import { searchLongterm, withoutUndefined } from './search.js'
 import { loadVaultRegistry, scoreRegistry, type RegistryEntry } from './vault-registry.js'
 import { Router } from './route/router.js'
+import { RouteObservations, type QuerySource } from './route/observation.js'
 import { DEFAULT_ROUTE_CONFIG, type RouteResult } from './route/types.js'
 import { RouteDashboard, type RouteRound } from './route/dashboard.js'
 import { SessionBuffer } from './session-buffer.js'
@@ -417,12 +418,12 @@ function apply(ctx: any, config: any) {
 
   const injectionLedger = new InjectionLedger(path.join(config.containerRoot, 'injection-ledger.jsonl'))
   /** 宿主给的轮次号（`turn/start` 事件）。拿不到时 undefined ⇒ 账本退化为"集合变了才算一次" */
-  type RouteState = { turn?: number; routeQuery: string }
+  type RouteState = { id: string; turn?: number; routeQuery: string; querySource?: QuerySource }
   const routes = new Map<string, RouteState>()
   function stateFor(id: string): RouteState {
     let state = routes.get(id)
     if (!state) {
-      state = { routeQuery: '' }
+      state = { id, routeQuery: '' }
       routes.set(id, state)
     }
     return state
@@ -443,6 +444,7 @@ function apply(ctx: any, config: any) {
         ? message.content.filter((b: any) => b?.type === 'text' && typeof b.text === 'string')
           .map((b: any) => b.text).join('\n').slice(0, 500)
         : ''
+      state.querySource = undefined
     }, { global: true })
     ctx.on('session/disposed', (session: any) => {
       if (routes.delete(session?.id)) clearInjection(session.id)
@@ -696,6 +698,41 @@ function apply(ctx: any, config: any) {
     ? { ...DEFAULT_ROUTE_CONFIG, weights: { ...E3_WEIGHTS } }
     : DEFAULT_ROUTE_CONFIG
   const router = config.enableRoute ? new Router(container, routeConfig) : null
+  // 【V1.4-P0】只读路由观测。状态按会话/轮次/已提交 user/message 校验；
+  // 显式读取当前会话的 RouteState，不再依赖进程级“最后说话的人”。
+  const routeObservations = router ? new RouteObservations((message) => logger.warn(message)) : undefined
+  const observeRoute = (
+    assembly: Parameters<RouteObservations['observe']>[0]['assembly'],
+    state: RouteState | undefined,
+    currentSessionId: string,
+    result?: RouteResult,
+  ): void => {
+    if (!routeObservations) return
+    let observation = {}
+    try {
+      observation = routeObservations.observe({
+        assembly, legacySession: state?.id ?? currentSessionId,
+        legacyTurn: state?.turn, legacySource: state?.querySource,
+        query: state?.routeQuery ?? '', main: result?.main,
+      })
+    } catch {
+      routeObservations.trouble('observation')
+    }
+    try {
+      const written = appendEvent(config.containerRoot, 'candidates', {
+        session: state?.id ?? currentSessionId, turn: state?.turn,
+        main: result?.main.length ?? null, candidates: result?.candidates.length ?? null,
+        scanned: result?.stats?.scanned, capped: result?.stats?.capped,
+        gateIn: result?.stats?.gateIn,
+        ids: result?.candidates.slice(0, 20).map((c) => c.meta.id),
+        routeStatus: result ? 'selected' : state?.routeQuery ? 'route-error' : 'empty-query',
+        ...observation,
+      })
+      if (!written) routeObservations.trouble('candidates-write')
+    } catch {
+      routeObservations.trouble('candidates-write')
+    }
+  }
   // 【标定结论 · 2026-10-09】接线后若 `w2_pri < 0.1`，标定集上**命中从 12 掉到 11**（漏掉 2→3）。
   // 这不是"更保守"，是变差 ⇒ 开机就说出来（⛔ 不许让这个组合静默上线）。
   if (config.freshFromTurnClock && Number(DEFAULT_ROUTE_CONFIG.weights.w2_pri) < 0.1) {
@@ -930,10 +967,21 @@ function apply(ctx: any, config: any) {
         }
         // 【C2】轮次号从宿主事件里取（0.1.7 实测：`turn/start.data.turn` 就在这条通道上）。
         // 它是"按轮去重"的依据 —— 宿主**每步**都装配，没有它就只能靠猜。
+        if (event?.type === 'turn/start' || event?.type === 'turn/end') {
+          try {
+            routeObservations?.boundary(session?.id, event.type, event.data?.turn, event.seq)
+          } catch {
+            routeObservations?.trouble('turn-event')
+          }
+        }
         if (event?.type === 'turn/start') {
           const t = Number(event?.data?.turn)
           const sid = String(session?.id ?? '')
-          if (sid) stateFor(sid).turn = Number.isFinite(t) ? t : undefined
+          if (sid) {
+            const state = stateFor(sid)
+            state.turn = Number.isFinite(t) ? t : undefined
+            state.querySource = undefined
+          }
           return
         }
         if (event?.type !== 'user/message') return
@@ -996,7 +1044,14 @@ function apply(ctx: any, config: any) {
         }
 
         // 已入会话的输入也用于兼容不发 claimed 事件的宿主。
-        stateFor(sessionId).routeQuery = text.slice(0, 500)
+        const state = stateFor(sessionId)
+        state.routeQuery = text.slice(0, 500)
+        state.querySource = undefined
+        try {
+          state.querySource = routeObservations?.userMessage(sessionId, event.seq, state.routeQuery)
+        } catch {
+          routeObservations?.trouble('query-event')
+        }
 
         // touch 落盘（30s 地板）：不每轮写（13+ 个文件 = 写放大），不一味攒（被 kill 会丢）
         if (router && Date.now() - lastTouchFlush >= TOUCH_FLUSH_INTERVAL_MS) {
@@ -2324,6 +2379,7 @@ output: {
               route: { enabled: Boolean(router), note: router ? '' : '面②已关闭（enableRoute=false）⇒ 动态召回的 rounds 恒为 0，别误读成"还没对话"' },
             },
             route: routeDashboard.snapshot(),
+            route_observation: routeObservations?.snapshot() ?? null,
             // 注入契约层的装配账本（2026-09-30）：见 src/injection.ts
             assembly: assemblyLedger.snapshot(),
             // 契约表自检结果（2026-10-03 接线）：静态检查，启动时算一次。
@@ -2728,9 +2784,11 @@ output: {
         const routeQuery = state?.routeQuery ?? ''
         clearInjection(currentSessionId)
         if (!routeQuery) {
+          observeRoute(context, state, currentSessionId)
           recordRouteRound(routeQuery, null, 0, Date.now() - t0, 'empty-query')
           return ''
         }
+        let routeSelected = false
         try {
           // ⛔ 作用域上下文必须传（2026-10-09 安全修复）：
           //    此前这里是不带参数的 `router.route(routeQuery)`，于是动态段走的召回
@@ -2743,7 +2801,7 @@ output: {
             ? (item: { meta: { id: string; last_accessed?: string } }) => {
                 try {
                   const e = elapsed({
-                    sessionId: currentSessionId,
+                    sessionId: currentSessionId || undefined,
                     turn: currentTurn,
                     now: new Date(),
                     last: injectionLedger.lastDeliveryOf(item.meta.id) ?? undefined,
@@ -2758,16 +2816,8 @@ output: {
               }
             : undefined
           const result = router.route(routeQuery, { scopeContext, freshLookup })
-          // 【P1】candidates 埋点：每轮路由的候选池与切掉数（只读观测）
-          try {
-            appendEvent(config.containerRoot, 'candidates', {
-              session: currentSessionId, turn: currentTurn,
-              main: result.main.length, candidates: result.candidates.length,
-              scanned: result.stats?.scanned, capped: result.stats?.capped,
-              gateIn: result.stats?.gateIn,
-              ids: result.candidates.slice(0, 20).map((c) => c.meta.id),
-            })
-          } catch { /* 观测口不拖垮装配 */ }
+          routeSelected = true
+          observeRoute(context, state, currentSessionId, result)
           if (result.main.length === 0) {
             recordRouteRound(routeQuery, result, 0, Date.now() - t0, 'empty-main')
             return ''
@@ -2787,7 +2837,7 @@ output: {
           // 现在：**候选区只读不写**；面②的真注入按宿主轮次号去重后计数。
           const delivered = result.main.map((e) => e.meta.id)
           const { touchIds } = injectionLedger.recordDelivery({
-            face: 'route', ids: delivered, sessionId: currentSessionId, turn: currentTurn,
+            face: 'route', ids: delivered, sessionId: currentSessionId || undefined, turn: currentTurn,
           })
           if (touchIds.length > 0) router?.touchEntries(touchIds, new Date())
           const routeCacheText = `【本轮唤起】\n${lines.join('\n')}`
@@ -2798,6 +2848,7 @@ output: {
           recordRouteRound(routeQuery, result, rendered.length, Date.now() - t0, null)
           return rendered
         } catch (error) {
+          if (!routeSelected) observeRoute(context, state, currentSessionId)
           // 路由失败不得影响装配：本轮不注入动态层，下一轮再试
           recordRouteRound(routeQuery, null, 0, Date.now() - t0, 'error', String(error).slice(0, 200))
           logger.warn(`路由装配失败：${String(error)}（本轮不注入动态层）`)

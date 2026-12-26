@@ -8566,6 +8566,9 @@ function sha256Text(text) {
 }
 /** 最近一次 L2 注入内容（按 session 保存，供 receipt 关联）。 */
 const lastInjection = /* @__PURE__ */ new Map();
+function clearInjection(sessionId) {
+	lastInjection.delete(sessionId);
+}
 function noteInjection(sessionId, text) {
 	const key = sessionId || "unknown";
 	const block = routeBlock(text) ?? text;
@@ -8595,7 +8598,15 @@ function textOfMessages(messages) {
 }
 /** 从实际请求里找 L2 的【本轮唤起】段；只用于一致性核对，不替代 L2 hash。 */
 function findInjectionInMessages(messages) {
-	return routeBlock(textOfMessages(messages));
+	if (!Array.isArray(messages)) return null;
+	let tagged = false;
+	for (let i = messages.length - 1; i >= 0; i--) {
+		const message = messages[i];
+		if (!message?.source?.kind) continue;
+		tagged = true;
+		if (message.source.kind === "runtime-context") return routeBlock(textOfMessages([message]));
+	}
+	return tagged ? null : routeBlock(textOfMessages(messages));
 }
 /** 记录一条最终请求收据；返回收据，不抛。 */
 function recordLlmReceipt(root, options) {
@@ -8629,10 +8640,51 @@ function recordLlmReceipt(root, options) {
 			actual_injection_hash: actual ? sha256Text(actual) : null,
 			injection_snapshot: injection ? "last-route-render" : null
 		};
-		fs$1.appendFileSync(path$1.join(root, LLM_RECEIPTS_FILE), JSON.stringify(receipt) + "\n", "utf8");
+		const file = path$1.join(root, LLM_RECEIPTS_FILE);
+		fs$1.appendFileSync(file, JSON.stringify(receipt) + "\n", "utf8");
+		try {
+			const { dev, ino, size } = fs$1.statSync(file);
+			if (starts.size >= 4096) starts.delete(starts.keys().next().value);
+			starts.set(receipt.request_id, {
+				file,
+				dev,
+				ino,
+				size
+			});
+		} catch {}
 		return receipt;
 	} catch {
 		return null;
+	}
+}
+const starts = /* @__PURE__ */ new Map();
+function previousUsage(file, id) {
+	const from = starts.get(id);
+	const fd = fs$1.openSync(file, "r");
+	try {
+		const stat = fs$1.fstatSync(fd);
+		let pos = from?.file === file && from.dev === stat.dev && from.ino === stat.ino && stat.size >= from.size ? from.size : 0;
+		if (pos === stat.size) return;
+		const buffer = Buffer.allocUnsafe(Math.min(65536, stat.size - pos));
+		let rest = Buffer.alloc(0);
+		const needle = JSON.stringify(id);
+		while (pos < stat.size) {
+			const n = fs$1.readSync(fd, buffer, 0, Math.min(buffer.length, stat.size - pos), pos);
+			if (!n) break;
+			pos += n;
+			const data = Buffer.concat([rest, buffer.subarray(0, n)]);
+			const end = pos === stat.size ? data.length : data.lastIndexOf(10) + 1;
+			rest = data.subarray(end);
+			for (const line of data.toString("utf8", 0, end).split("\n")) {
+				if (!line.includes(needle)) continue;
+				try {
+					const row = JSON.parse(line);
+					if (row?.kind === "usage" && row.request_id === id) return row;
+				} catch {}
+			}
+		}
+	} finally {
+		fs$1.closeSync(fd);
 	}
 }
 /** 记录 provider 最终 usage；inputTokens 是未缓存输入，cache 字段分列。 */
@@ -8651,25 +8703,22 @@ function recordLlmUsage(root, requestId, usage) {
 		};
 		const file = path$1.join(root, LLM_RECEIPTS_FILE);
 		try {
-			if (fs$1.existsSync(file)) for (const line of fs$1.readFileSync(file, "utf8").trim().split("\n")) {
-				if (!line) continue;
-				const prev = JSON.parse(line);
-				if (prev.kind === "usage" && prev.request_id === requestId) {
-					if ([
-						"input_tokens",
-						"output_tokens",
-						"cache_read_tokens",
-						"cache_write_tokens"
-					].every((k) => prev[k] === r[k])) return null;
-					const conflict = {
-						...r,
-						kind: "usage_conflict",
-						kind_note: "duplicate usage with different values",
-						previous: prev
-					};
-					fs$1.appendFileSync(file, JSON.stringify(conflict) + "\n", "utf8");
-					return r;
-				}
+			const prev = previousUsage(file, requestId);
+			if (prev) {
+				if ([
+					"input_tokens",
+					"output_tokens",
+					"cache_read_tokens",
+					"cache_write_tokens"
+				].every((k) => prev[k] === r[k])) return null;
+				const conflict = {
+					...r,
+					kind: "usage_conflict",
+					kind_note: "duplicate usage with different values",
+					previous: prev
+				};
+				fs$1.appendFileSync(file, JSON.stringify(conflict) + "\n", "utf8");
+				return r;
 			}
 		} catch {}
 		fs$1.appendFileSync(file, JSON.stringify(r) + "\n", "utf8");
@@ -11560,6 +11609,178 @@ var Router = class {
 		};
 	}
 };
+// src/route/terms.ts
+const STOP_WORDS = new Set(`
+  的 了 是 在 和 就 这 那 我 你 他 她 它 我们 你们 他们 什么 怎么 为什么
+  一个 一下 可以 需要 应该 现在 然后 但是 因为 所以 如果 还是 就是 没有
+  这个 那个 一个 一些 已经 可能 比较 进行 通过 关于 对于 以及 或者
+  the a an and or of to in is are was were for with on at by this that
+`.trim().split(/\s+/));
+function normalize(text) {
+	return text.replace(/[\u3000\uff01-\uff5e]/g, (char) => char === "　" ? " " : String.fromCharCode(char.charCodeAt(0) - 65248)).toLowerCase().trim();
+}
+function terms(text) {
+	const normalized = normalize(text);
+	const result = new Set(normalized.match(/[a-z0-9_]{2,}/g) ?? []);
+	for (const run of normalized.match(/[\u4e00-\u9fa5]+/g) ?? []) for (let i = 1; i < run.length; i++) result.add(run.slice(i - 1, i + 1));
+	for (const word of STOP_WORDS) result.delete(word);
+	return result;
+}
+function entryTerms(meta) {
+	return terms(`${meta.title ?? ""} ${meta.summary ?? ""} ${(meta.tags ?? []).join(" ")}`);
+}
+function sharesTerm(a, b) {
+	for (const term of a) if (b.has(term)) return true;
+	return false;
+}
+function overlap(a, b) {
+	if (a.size === 0 && b.size === 0) return 1;
+	let intersection = 0;
+	for (const term of a) if (b.has(term)) intersection += 1;
+	return intersection / (a.size + b.size - intersection);
+}
+// src/route/observation.ts
+const MAX_SESSIONS = 128;
+const WARN_INTERVAL_MS = 6e4;
+function isSequence(value) {
+	return Number.isSafeInteger(value) && Number(value) >= 0;
+}
+function isSessionId(value) {
+	return typeof value === "string" && value.trim().length > 0;
+}
+function comboHash(value) {
+	let hash = 5381;
+	for (let i = 0; i < value.length; i++) hash = hash * 33 + value.charCodeAt(i) >>> 0;
+	return hash.toString(16).padStart(8, "0");
+}
+var RouteObservations = class {
+	warn;
+	batch = randomUUID();
+	sessions = /* @__PURE__ */ new Map();
+	reasons = {};
+	writeFailures = {};
+	warned = /* @__PURE__ */ new Map();
+	constructor(warn) {
+		this.warn = warn;
+	}
+	session(id) {
+		const value = this.sessions.get(id) ?? {
+			lastSeq: -1,
+			lastTurn: 0
+		};
+		this.sessions.delete(id);
+		this.sessions.set(id, value);
+		if (this.sessions.size > MAX_SESSIONS) {
+			const oldest = this.sessions.keys().next();
+			if (!oldest.done) this.sessions.delete(oldest.value);
+		}
+		return value;
+	}
+	boundary(id, type, turn, seq) {
+		if (!isSessionId(id)) return;
+		const session = this.session(id);
+		if (!isSequence(seq) || !isSequence(turn) || turn === 0) {
+			session.open = void 0;
+			return;
+		}
+		if (seq <= session.lastSeq) return;
+		session.lastSeq = seq;
+		if (type === "turn/end") {
+			session.open = void 0;
+			return;
+		}
+		if (turn <= session.lastTurn) {
+			session.query = void 0;
+			session.selected = void 0;
+		}
+		session.lastTurn = turn;
+		session.open = {
+			turn,
+			turnStartSeq: seq
+		};
+	}
+	userMessage(id, seq, text) {
+		if (!isSessionId(id) || !isSequence(seq)) return;
+		const session = this.session(id);
+		if (seq > session.lastSeq) {
+			session.lastSeq = seq;
+			session.query = {
+				session: id,
+				seq,
+				text
+			};
+		}
+		if (session.query?.seq === seq && session.query.text === text) return {
+			session: id,
+			seq
+		};
+	}
+	observe(input) {
+		const agentId = input.assembly?.agent?.id;
+		const sessionId = input.assembly?.session?.id ?? input.assembly?.agent?.session?.id ?? agentId;
+		const session = isSessionId(sessionId) ? this.sessions.get(sessionId) : void 0;
+		const turn = session?.open;
+		const query = session?.query;
+		const ids = input.main?.map((entry) => entry.meta.id);
+		const key = ids && JSON.stringify([...new Set(ids)].sort());
+		const row = (status, first = false, queryTerms, prior) => {
+			this.reasons[status] = (this.reasons[status] ?? 0) + 1;
+			return {
+				schemaVersion: 1,
+				batch: this.batch,
+				assemblySession: isSessionId(sessionId) ? sessionId : null,
+				assemblyTurn: turn?.turn ?? null,
+				turnStartSeq: turn?.turnStartSeq ?? null,
+				sourceSeq: input.legacySource?.seq ?? null,
+				sampleStatus: status,
+				firstTrustedSample: first,
+				selectedIds: ids ?? null,
+				comboHash: key === void 0 ? null : comboHash(key),
+				inSetSize: ids?.length ?? null,
+				inSetChanged: prior && key !== void 0 ? prior.key !== key : null,
+				topicOverlap: prior && queryTerms ? overlap(prior.terms, queryTerms) : null,
+				queryTermCount: queryTerms?.size ?? null,
+				relatedSelectedCount: queryTerms && input.main ? input.main.filter((entry) => sharesTerm(entryTerms(entry.meta), queryTerms)).length : null
+			};
+		};
+		if (!isSessionId(sessionId)) return row("missing-agent");
+		if (agentId !== void 0 && sessionId !== agentId) return row("conflicting-agent");
+		if (!input.assembly?.signal) return row("diagnostic-assembly");
+		if (input.assembly.signal.aborted) return row("cancelled-assembly");
+		if (!session || !turn) return row("missing-open-turn");
+		if (!ids || key === void 0) return row(input.query ? "route-error" : "empty-query");
+		if (input.legacySession !== sessionId || input.legacyTurn !== turn.turn) return row("legacy-turn-mismatch");
+		if (!query || input.legacySource?.session !== sessionId || input.legacySource.seq !== query.seq || input.query !== query.text) return row("legacy-query-mismatch");
+		const previous = session.selected;
+		if (previous?.turn === turn) return row(previous.seq === query.seq ? "repeat-assembly" : "same-turn-steering");
+		const queryTerms = terms(query.text);
+		const result = row("trusted", true, queryTerms, previous?.turn.turn === turn.turn - 1 ? previous : void 0);
+		session.selected = {
+			seq: query.seq,
+			turn,
+			terms: queryTerms,
+			key
+		};
+		return result;
+	}
+	trouble(kind) {
+		this.writeFailures[kind] = (this.writeFailures[kind] ?? 0) + 1;
+		const now = Date.now();
+		const previous = this.warned.get(kind);
+		if (previous !== void 0 && now - previous < WARN_INTERVAL_MS) return;
+		this.warned.set(kind, now);
+		try {
+			this.warn(`[V1.4] 路由观测失败 ${kind}（累计 ${this.writeFailures[kind]}）`);
+		} catch {}
+	}
+	snapshot() {
+		return {
+			batch: this.batch,
+			reasons: { ...this.reasons },
+			failures: { ...this.writeFailures }
+		};
+	}
+};
 // src/route/dashboard.ts
 const round3 = (x) => x === null ? null : Math.round(x * 1e3) / 1e3;
 function mean(xs) {
@@ -13528,9 +13749,35 @@ function apply(ctx, config) {
 	setDayTimeZone(config.timeZone);
 	setMonitorTimeZone(config.timeZone);
 	const injectionLedger = new InjectionLedger(path$1.join(config.containerRoot, "injection-ledger.jsonl"));
-	/** 宿主给的轮次号（`turn/start` 事件）。拿不到时 undefined ⇒ 账本退化为"集合变了才算一次" */
-	let currentTurn;
-	let currentSessionId;
+	const routes = /* @__PURE__ */ new Map();
+	function stateFor(id) {
+		let state = routes.get(id);
+		if (!state) {
+			state = {
+				id,
+				routeQuery: ""
+			};
+			routes.set(id, state);
+		}
+		return state;
+	}
+	function assemblyId(context) {
+		const id = context?.session?.id ?? context?.agent?.session?.id;
+		return typeof id === "string" ? id : "";
+	}
+	if (canListen) {
+		ctx.on("agent/inbox/claimed", ({ agent, message, turn }) => {
+			const id = assemblyId(agent);
+			if (!id || message?.source?.kind !== "user") return;
+			const state = stateFor(id);
+			state.turn = Number.isFinite(turn) ? turn : void 0;
+			state.routeQuery = Array.isArray(message.content) ? message.content.filter((b) => b?.type === "text" && typeof b.text === "string").map((b) => b.text).join("\n").slice(0, 500) : "";
+			state.querySource = void 0;
+		}, { global: true });
+		ctx.on("session/disposed", (session) => {
+			if (routes.delete(session?.id)) clearInjection(session.id);
+		}, { global: true });
+	}
 	/**
 	* 装配缓存失效标记：写入成功后置 true，hot 段下一轮装配强制重算。
 	* 不用 fs.watch（本期单写入者），写入路径即失效来源——写入后「下一轮即可见」。
@@ -13688,12 +13935,44 @@ function apply(ctx, config) {
 	const checksum = container.checksumStatus();
 	if (checksum.mismatch.length > 0) logger.error(`⚠️ 条目正文校验和不符 ${checksum.mismatch.length} 处（正文被改动而校验和没跟上）。前几处：${checksum.mismatch.slice(0, 3).join(" ｜ ")}`);
 	logger.info(`正文完整性：验过 ${checksum.verified} 条 ／ 不符 ${checksum.mismatch.length} 条 ／ 不可验证 ${checksum.unverifiable} 条（旧格式或无值）`);
-	let routeQuery = "";
 	const routeConfig = config.freshFromTurnClock ? {
 		...DEFAULT_ROUTE_CONFIG,
 		weights: { ...E3_WEIGHTS }
 	} : DEFAULT_ROUTE_CONFIG;
 	const router = config.enableRoute ? new Router(container, routeConfig) : null;
+	const routeObservations = router ? new RouteObservations((message) => logger.warn(message)) : void 0;
+	const observeRoute = (assembly, state, currentSessionId, result) => {
+		if (!routeObservations) return;
+		let observation = {};
+		try {
+			observation = routeObservations.observe({
+				assembly,
+				legacySession: state?.id ?? currentSessionId,
+				legacyTurn: state?.turn,
+				legacySource: state?.querySource,
+				query: state?.routeQuery ?? "",
+				main: result?.main
+			});
+		} catch {
+			routeObservations.trouble("observation");
+		}
+		try {
+			if (!appendEvent(config.containerRoot, "candidates", {
+				session: state?.id ?? currentSessionId,
+				turn: state?.turn,
+				main: result?.main.length ?? null,
+				candidates: result?.candidates.length ?? null,
+				scanned: result?.stats?.scanned,
+				capped: result?.stats?.capped,
+				gateIn: result?.stats?.gateIn,
+				ids: result?.candidates.slice(0, 20).map((c) => c.meta.id),
+				routeStatus: result ? "selected" : state?.routeQuery ? "route-error" : "empty-query",
+				...observation
+			})) routeObservations.trouble("candidates-write");
+		} catch {
+			routeObservations.trouble("candidates-write");
+		}
+	};
 	if (config.freshFromTurnClock && Number(DEFAULT_ROUTE_CONFIG.weights.w2_pri) < .1) logger.warn(`fresh 接线已开，但 w2_pri=${DEFAULT_ROUTE_CONFIG.weights.w2_pri} < 0.1 —— 标定集实测：该组合命中 11/漏掉 3（w2_pri≥0.1 时为 12/2）⇒ 请同版把 w2_pri 提到 ≥0.1`);
 	{
 		const procActive = container.getIndex().entries.filter((e) => (e.status === "active" || e.status === void 0) && e.decay_type === "process").length;
@@ -13713,7 +13992,7 @@ function apply(ctx, config) {
 	* skipped 的轮次照记（empty-query / empty-main / error）——不粉饰：
 	* 「没注入」与「注入了 0 条」是两件事，聚合口径里必须分得开。
 	*/
-	const recordRouteRound = (result, renderedChars, ms, skipped, error) => {
+	const recordRouteRound = (routeQuery, result, renderedChars, ms, skipped, error) => {
 		routeDashboard.record({
 			at: (/* @__PURE__ */ new Date()).toISOString(),
 			query: routeQuery.slice(0, 40),
@@ -13879,11 +14158,19 @@ function apply(ctx, config) {
 					].filter(Boolean)
 				}) + "\n");
 			} catch {}
+			if (event?.type === "turn/start" || event?.type === "turn/end") try {
+				routeObservations?.boundary(session?.id, event.type, event.data?.turn, event.seq);
+			} catch {
+				routeObservations?.trouble("turn-event");
+			}
 			if (event?.type === "turn/start") {
 				const t = Number(event?.data?.turn);
-				if (Number.isFinite(t)) currentTurn = t;
 				const sid = String(session?.id ?? "");
-				if (sid) currentSessionId = sid;
+				if (sid) {
+					const state = stateFor(sid);
+					state.turn = Number.isFinite(t) ? t : void 0;
+					state.querySource = void 0;
+				}
 				return;
 			}
 			if (event?.type !== "user/message") return;
@@ -13893,7 +14180,7 @@ function apply(ctx, config) {
 			if (!text) return;
 			const sessionId = String(session?.id ?? "");
 			if (!sessionId) return;
-			currentSessionId = sessionId;
+			const currentTurn = stateFor(sessionId).turn;
 			try {
 				subjects.openConversation(sessionId, text);
 			} catch (e) {
@@ -13933,7 +14220,14 @@ function apply(ctx, config) {
 				const t = eventTimeOf(event);
 				activeDays.record(activeDayKey(t.at), sessionId, Number(event.seq ?? 0), t.at, t.source, text);
 			}
-			routeQuery = text.slice(0, 500);
+			const state = stateFor(sessionId);
+			state.routeQuery = text.slice(0, 500);
+			state.querySource = void 0;
+			try {
+				state.querySource = routeObservations?.userMessage(sessionId, event.seq, state.routeQuery);
+			} catch {
+				routeObservations?.trouble("query-event");
+			}
 			if (router && Date.now() - lastTouchFlush >= TOUCH_FLUSH_INTERVAL_MS) {
 				const flushed = writer ? writer.withWriteTransaction(() => {
 					injectionLedger.flush();
@@ -13987,7 +14281,7 @@ function apply(ctx, config) {
 	});
 	/**
 	* ── 【P0-1 / P0-2 / P0-4 · 2026-10-18】宿主写入上下文（唯一口径）────────────
-	* · 会话 id：优先 `exec.agent.session.id`（调用方上下文），退回进程级 `currentSessionId`；
+	* · 会话 id：优先 `exec.agent.session.id`（调用方上下文），禁止借用其他窗口的身份；
 	* · 模型传的 `source_session` **一律丢弃**（P0-2）；
 	* · `source_message` 覆写成最后一条真人消息的 seq（无则 `0`，`0` 不参与幂等）。
 	*/
@@ -14001,8 +14295,9 @@ function apply(ctx, config) {
 			id: "",
 			idSource: "none"
 		};
-		if (currentSessionId) return {
-			id: currentSessionId,
+		const direct = exec?.session?.id;
+		if (typeof direct === "string" && direct) return {
+			id: direct,
 			idSource: "fallback"
 		};
 		return {
@@ -15242,6 +15537,7 @@ function apply(ctx, config) {
 							}
 						},
 						route: routeDashboard.snapshot(),
+						route_observation: routeObservations?.snapshot() ?? null,
 						assembly: assemblyLedger.snapshot(),
 						contract: {
 							problems: contractProblems,
@@ -15450,7 +15746,9 @@ function apply(ctx, config) {
 		ctx.systemPrompt.section({
 			name: "memory-container:hot",
 			order: 10,
-			text: () => {
+			text: (context) => {
+				const currentSessionId = assemblyId(context) || void 0;
+				const currentTurn = currentSessionId ? routes.get(currentSessionId)?.turn : void 0;
 				const budgetChars = resolveBudgetChars();
 				if (!hotCacheDirty && boundaryPassed(nextBoundary, Date.now())) {
 					hotCacheDirty = true;
@@ -15526,87 +15824,83 @@ function apply(ctx, config) {
 			}
 		});
 	}
-	if (router) {
-		let routeCacheText = "";
-		ctx.systemPrompt.context({
-			name: "memory-container:route",
-			order: 50,
-			text: () => {
-				const t0 = Date.now();
-				if (!routeQuery) {
-					recordRouteRound(null, 0, Date.now() - t0, "empty-query");
+	if (router) ctx.systemPrompt.context({
+		name: "memory-container:route",
+		order: 50,
+		text: (context) => {
+			const t0 = Date.now();
+			const currentSessionId = assemblyId(context);
+			const state = routes.get(currentSessionId);
+			const currentTurn = state?.turn;
+			const routeQuery = state?.routeQuery ?? "";
+			clearInjection(currentSessionId);
+			if (!routeQuery) {
+				observeRoute(context, state, currentSessionId);
+				recordRouteRound(routeQuery, null, 0, Date.now() - t0, "empty-query");
+				return "";
+			}
+			let routeSelected = false;
+			try {
+				const freshLookup = config.freshFromTurnClock ? (item) => {
+					try {
+						return freshOf({ elapsed: elapsed({
+							sessionId: currentSessionId || void 0,
+							turn: currentTurn,
+							now: /* @__PURE__ */ new Date(),
+							last: injectionLedger.lastDeliveryOf(item.meta.id) ?? void 0,
+							lastAccessed: item.meta.last_accessed
+						}) });
+					} catch (error) {
+						logger.warn(`fresh 取值失败，回落 pri：${String(error)}`);
+						return null;
+					}
+				} : void 0;
+				const result = router.route(routeQuery, {
+					scopeContext,
+					freshLookup
+				});
+				routeSelected = true;
+				observeRoute(context, state, currentSessionId, result);
+				if (result.main.length === 0) {
+					recordRouteRound(routeQuery, result, 0, Date.now() - t0, "empty-main");
 					return "";
 				}
+				const lines = result.main.map((e) => {
+					if (e.origin !== "emergent") return `- ${e.meta.id} ${e.meta.title}：${e.meta.summary ?? ""}`;
+					const conf = e.gatePass ? .6 : .4;
+					return `- 【联想提示，可能不准确】${e.meta.id} ${e.meta.title}：${e.meta.summary ?? ""}（置信度${conf}，来源${e.meta.source || "未知"}）`;
+				});
+				const delivered = result.main.map((e) => e.meta.id);
+				const { touchIds } = injectionLedger.recordDelivery({
+					face: "route",
+					ids: delivered,
+					sessionId: currentSessionId || void 0,
+					turn: currentTurn
+				});
+				if (touchIds.length > 0) router?.touchEntries(touchIds, /* @__PURE__ */ new Date());
+				const routeCacheText = `【本轮唤起】\n${lines.join("\n")}`;
 				try {
-					const freshLookup = config.freshFromTurnClock ? (item) => {
-						try {
-							return freshOf({ elapsed: elapsed({
-								sessionId: currentSessionId,
-								turn: currentTurn,
-								now: /* @__PURE__ */ new Date(),
-								last: injectionLedger.lastDeliveryOf(item.meta.id) ?? void 0,
-								lastAccessed: item.meta.last_accessed
-							}) });
-						} catch (error) {
-							logger.warn(`fresh 取值失败，回落 pri：${String(error)}`);
-							return null;
-						}
-					} : void 0;
-					const result = router.route(routeQuery, {
-						scopeContext,
-						freshLookup
-					});
-					try {
-						appendEvent(config.containerRoot, "candidates", {
-							session: currentSessionId,
-							turn: currentTurn,
-							main: result.main.length,
-							candidates: result.candidates.length,
-							scanned: result.stats?.scanned,
-							capped: result.stats?.capped,
-							gateIn: result.stats?.gateIn,
-							ids: result.candidates.slice(0, 20).map((c) => c.meta.id)
-						});
-					} catch {}
-					if (result.main.length === 0) {
-						recordRouteRound(result, 0, Date.now() - t0, "empty-main");
-						return "";
-					}
-					const lines = result.main.map((e) => {
-						if (e.origin !== "emergent") return `- ${e.meta.id} ${e.meta.title}：${e.meta.summary ?? ""}`;
-						const conf = e.gatePass ? .6 : .4;
-						return `- 【联想提示，可能不准确】${e.meta.id} ${e.meta.title}：${e.meta.summary ?? ""}（置信度${conf}，来源${e.meta.source || "未知"}）`;
-					});
-					const delivered = result.main.map((e) => e.meta.id);
-					const { touchIds } = injectionLedger.recordDelivery({
-						face: "route",
-						ids: delivered,
-						sessionId: currentSessionId,
-						turn: currentTurn
-					});
-					if (touchIds.length > 0) router?.touchEntries(touchIds, /* @__PURE__ */ new Date());
-					routeCacheText = `【本轮唤起】\n${lines.join("\n")}`;
-					try {
-						noteInjection(currentSessionId, routeCacheText);
-					} catch {}
-					const rendered = escapeTemplate(routeCacheText);
-					assemblyLedger.observe("memory-container:route", {
-						chars: rendered.length,
-						expected: true
-					});
-					appendEvent(config.containerRoot, "render", {
-						section: "route",
-						chars: rendered.length
-					});
-					recordRouteRound(result, rendered.length, Date.now() - t0, null);
-					return rendered;
-				} catch (error) {
-					recordRouteRound(null, routeCacheText ? routeCacheText.length : 0, Date.now() - t0, "error", String(error).slice(0, 200));
-					logger.warn(`路由装配失败：${String(error)}（本轮不注入动态层）`);
-					return routeCacheText ? escapeTemplate(routeCacheText) : "";
-				}
+					noteInjection(currentSessionId, routeCacheText);
+				} catch {}
+				const rendered = escapeTemplate(routeCacheText);
+				assemblyLedger.observe("memory-container:route", {
+					chars: rendered.length,
+					expected: true
+				});
+				appendEvent(config.containerRoot, "render", {
+					section: "route",
+					chars: rendered.length
+				});
+				recordRouteRound(routeQuery, result, rendered.length, Date.now() - t0, null);
+				return rendered;
+			} catch (error) {
+				if (!routeSelected) observeRoute(context, state, currentSessionId);
+				recordRouteRound(routeQuery, null, 0, Date.now() - t0, "error", String(error).slice(0, 200));
+				logger.warn(`路由装配失败：${String(error)}（本轮不注入动态层）`);
+				clearInjection(currentSessionId);
+				return "";
 			}
-		});
-	}
+		}
+	});
 }
 export { Config, PRODUCT, apply, inject, name, resolveAutoToken };

@@ -64,14 +64,15 @@ function fixture() {
 }
 
 /** 起一个插件实例，返回观察窗（captured 的 context 段、HTTP handler、事件监听） */
-function boot(root) {
+function boot(root, config = {}) {
   const contexts = []
   const sections = []
   const routes = []
   const listeners = []
   const effects = []
+  const logs = { info: [], warn: [], error: [] }
   const ctx = {
-    logger: () => ({ info() {}, warn() {}, error() {} }),
+    logger: () => Object.fromEntries(Object.keys(logs).map((level) => [level, (message) => logs[level].push(message)])),
     effect(callback) { effects.push(callback()); return () => {} },
     tools: { register() { return () => {} } },
     systemPrompt: {
@@ -96,9 +97,10 @@ function boot(root) {
     verifyUserQuote: true,
     apiToken: TOKEN,
     apiTokenFile: '',
+    ...config,
   })
   const dispose = () => { for (const d of effects.reverse()) d?.() }
-  return { contexts, routes, listeners, dispose }
+  return { contexts, routes, listeners, dispose, logs }
 }
 
 async function call(handler, url, headers = {}) {
@@ -255,4 +257,86 @@ test('路由异常时不复用其他会话或上一轮的召回文本', async t 
     t.mock.method(Router.prototype, 'route', () => { throw Error('fixture failure') })
     assert.equal(route.text(context), '')
   } finally { host.dispose(); fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('V1.4 P0 观测吃宿主真实 AssembleContext（session/signal）并按会话隔离', () => {
+  const { root } = fixture()
+  const booted = boot(root)
+  try {
+    const text = booted.contexts.find((c) => c.name === 'memory-container:route').text
+    const signal = () => new AbortController().signal
+    const assembly = (id, sig = signal()) => ({ session: { id }, signal: sig })
+    const emit = (id, event) => booted.listeners.filter((l) => l.event === 'session/event')
+      .forEach(({ handler }) => handler({ id }, event))
+    const message = (textValue, seq) => ({ type: 'user/message', seq, data: { source: { kind: 'user' }, content: [{ type: 'text', text: textValue }] } })
+    const boundary = (type, turn, seq) => ({ type, seq, data: { turn } })
+
+    assert.equal(text(assembly('A')), '')
+    emit('A', boundary('turn/start', 1, 1))
+    emit('A', message('记忆 路由 仪表盘 出口', 2))
+    const first = text(assembly('A'))
+    assert.match(first, /l01/)
+    assert.equal(text(assembly('A')), first)
+    emit('A', message('记忆 路由 仪表盘 出口 补充', 3))
+    text(assembly('A'))
+
+    // B 开新轮但还没说话：只能拿到空查询，绝不能借 A 的 query/轮次。
+    emit('B', boundary('turn/start', 1, 1))
+    assert.equal(text(assembly('B')), '')
+    assert.equal(text(assembly('A')), first, '旧路由原始返回值保留，且 A 不被 B 的装配干扰')
+
+    text({ agent: { id: 'B' } })
+    const cancelled = new AbortController()
+    cancelled.abort()
+    text(assembly('B', cancelled.signal))
+
+    emit('A', boundary('turn/end', 1, 4))
+    emit('A', boundary('turn/start', 2, 5))
+    emit('A', message('zzqq xxww vvtt 嗯 是', 6))
+    assert.equal(text(assembly('A')), '', '没命中的新轮不注入旧查询的结果')
+
+    const rows = fs.readFileSync(path.join(root, 'events', 'candidates.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+    assert.deepEqual(rows.map((row) => row.sampleStatus), [
+      'missing-open-turn', 'trusted', 'repeat-assembly', 'same-turn-steering',
+      'empty-query', 'same-turn-steering', 'diagnostic-assembly', 'cancelled-assembly', 'trusted',
+    ])
+    assert.equal(rows[1].assemblySession, 'A')
+    assert.equal(rows[1].sourceSeq, 2)
+    assert.equal(rows[1].topicOverlap, null)
+    assert.match(rows[1].comboHash, /^[\da-f]{8}$/)
+    assert.equal(rows[1].relatedSelectedCount, 1)
+    assert.equal(rows[4].assemblySession, 'B')
+    assert.equal(rows[4].selectedIds, null, 'B 的空查询没有被算作注入了 A 的条目')
+    assert.deepEqual(rows.at(-1).selectedIds, [])
+    assert.equal(rows.at(-1).sourceSeq, 6)
+    assert.equal(rows.at(-1).topicOverlap, 0)
+    assert.equal(rows.at(-1).inSetChanged, true)
+    assert.ok(rows.every((row) => row.query === undefined && row.text === undefined), '观测账本不落原始 query 文本')
+  } finally {
+    booted.dispose()
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('V1.4 P0 观测写失败可见，且不干扰动态注入', async () => {
+  const { root } = fixture()
+  const booted = boot(root)
+  try {
+    const text = booted.contexts.find((c) => c.name === 'memory-container:route').text
+    const assembly = { session: { id: 'A' }, signal: new AbortController().signal }
+    const emit = (event) => booted.listeners.filter((l) => l.event === 'session/event')
+      .forEach(({ handler }) => handler({ id: 'A' }, event))
+    emit({ type: 'turn/start', seq: 1, data: { turn: 1 } })
+    emit({ type: 'user/message', seq: 2, data: { source: { kind: 'user' }, content: [{ type: 'text', text: '记忆 路由 仪表盘 出口' }] } })
+    const filename = path.join(root, 'events', 'candidates.jsonl')
+    fs.mkdirSync(filename, { recursive: true })
+    assert.match(text(assembly), /l01/)
+    assert.match(text(assembly), /l01/)
+    assert.equal(booted.logs.warn.filter((row) => row.includes('candidates-write')).length, 1)
+    const res = await selftest(booted)
+    assert.equal(res.body.data.route_observation.failures['candidates-write'], 2)
+  } finally {
+    booted.dispose()
+    fs.rmSync(root, { recursive: true, force: true })
+  }
 })
