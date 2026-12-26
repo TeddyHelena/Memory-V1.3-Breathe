@@ -158,6 +158,9 @@ test('出口件 ①：装配后 /selftest 能读到 route 真值，且与渲染�
     assert.ok(data.route, 'route 段缺失 —— 出口件没接上')
     assert.equal(data.route.window.rounds, 1)
     assert.equal(data.route.window.distinctQueries, 1)
+    assert.equal(data.auto_promote.enabled, false)
+    assert.deepEqual(data.auto_promote.quota, { cap: 3, used: 0, remaining: 3 })
+    assert.equal(data.auto_promote.audit.error, null)
     assert.ok(data.route.aggregates.injected.total >= 1, '注入了内容，但仪表盘记成 0')
 
     // ② 字符数 = 真实渲染长度（宿主计费口径）

@@ -9541,7 +9541,6 @@ function planPublicationBatch(input) {
 		duplicate: publishNew && seen.has(batch)
 	};
 }
-// src/promotion.ts
 function selectPromotable(candidates, alreadyToday, options = {}) {
 	const cap = options.cap ?? 3;
 	const maxSim = options.maxSimilarity ?? .9;
@@ -9553,6 +9552,77 @@ function selectPromotable(candidates, alreadyToday, options = {}) {
 		out.push(c.id);
 	}
 	return out;
+}
+/**
+* 【P8 R6】把 `.auto-promote.jsonl` 聚合成 selftest 可读的只读摘要。
+* 坏行/读文件失败必须显形（badLines/error），⛔ 不许伪装成「今天 0 条」。
+*/
+function summarizeAutoPromoteAudit(rows, input) {
+	let todayPromoted = 0;
+	let todayBlocked = 0;
+	const blockedByReason = {};
+	let lastWriteAt = null;
+	let lastBatch = null;
+	for (let i = rows.length - 1; i >= 0; i--) {
+		const at = rows[i]?.at;
+		if (typeof at === "string" && at.length > 0) {
+			lastWriteAt = at;
+			break;
+		}
+	}
+	for (const row of rows) {
+		let day = "";
+		try {
+			day = input.dayOf(row?.at);
+		} catch {
+			day = "";
+		}
+		if (day !== input.today) continue;
+		if (row?.action === "promoted") todayPromoted++;
+		else if (row?.action === "blocked") {
+			todayBlocked++;
+			const reason = typeof row.reason === "string" && row.reason ? row.reason : "unknown";
+			blockedByReason[reason] = (blockedByReason[reason] ?? 0) + 1;
+		}
+	}
+	for (let i = rows.length - 1; i >= 0; i--) {
+		const batch = rows[i]?.batch;
+		if (typeof batch === "string" && batch.trim()) {
+			lastBatch = batch;
+			break;
+		}
+	}
+	const lastBatchRows = lastBatch === null ? [] : rows.filter((r) => r?.batch === lastBatch).map((r) => ({
+		id: typeof r.id === "string" ? r.id : null,
+		action: typeof r.action === "string" ? r.action : null,
+		before: r.before ?? null,
+		after: r.after ?? null,
+		reason: typeof r.reason === "string" ? r.reason : null
+	}));
+	const persistedUsed = input.state && input.state.day === input.today ? Math.max(0, input.state.count) : 0;
+	const used = Math.max(persistedUsed, todayPromoted);
+	const badLines = Math.max(0, input.badLines ?? 0);
+	return {
+		enabled: input.enabled,
+		today: input.today,
+		todayPromoted,
+		todayBlocked,
+		blockedByReason,
+		quota: {
+			cap: 3,
+			used,
+			remaining: Math.max(0, 3 - used)
+		},
+		lastBatch,
+		lastBatchRows,
+		audit: {
+			lines: rows.length + badLines,
+			validLines: rows.length,
+			badLines,
+			lastWriteAt,
+			error: input.error ?? null
+		}
+	};
 }
 // src/decay-monitor.ts
 /**
@@ -14318,6 +14388,35 @@ function apply(ctx, config) {
 			logger.warn(`[P8] 自动转正审计写失败（不阻断）：${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
+	/** 【P8 · R6】自动转正观测：当日配额/拦截原因/最近批次字段/审计健康，供 /selftest 读取。 */
+	function autoPromoteAuditSummary() {
+		const rows = [];
+		let badLines = 0;
+		let error = null;
+		try {
+			const raw = fs$1.readFileSync(autoPromoteAuditPath(config.containerRoot), "utf-8");
+			for (const line of raw.split("\n")) {
+				if (!line.trim()) continue;
+				try {
+					const parsed = JSON.parse(line);
+					if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) rows.push(parsed);
+					else badLines++;
+				} catch {
+					badLines++;
+				}
+			}
+		} catch (e) {
+			if (e?.code !== "ENOENT") error = e instanceof Error ? e.message : String(e);
+		}
+		return summarizeAutoPromoteAudit(rows, {
+			badLines,
+			error,
+			enabled: Boolean(config.autoPromote),
+			today: dayKey(/* @__PURE__ */ new Date()),
+			state: readAutoPromote(),
+			dayOf: (at) => typeof at === "string" && Number.isFinite(Date.parse(at)) ? dayKey(new Date(at)) : ""
+		});
+	}
 	function chainFieldsOf(input) {
 		const o = input ?? {};
 		return {
@@ -15248,7 +15347,7 @@ function apply(ctx, config) {
 			})));
 			disposers.push(ctx.tools.register(defineTool({
 				name: "memory_propose",
-				description: "把【你自己推断出来的】内容送进候选区等人工确认：规律总结、模式识别、情绪判断、跨域联想，以及任何无法确认是用户明说的内容。候选区不进检索、不进常驻注入，也【没有】模型自助转正工具——必须由人（设置页 / CLI）确认后才会成为正式记忆。注意：用户明确要求记住的内容请用 memory_remember。",
+				description: config.autoPromote ? "把【你自己推断出来的】内容送进候选区：规律总结、模式识别、情绪判断、跨域联想，以及任何无法确认是用户明说的内容。当前自动转正已开启：仅非 opinion 且具备链归属（about 至少一个非空，或 scope=project 且 scope_id 非空）的候选，才可能由系统自动转正进 longterm（每活跃日≤3、标题不撞、来源会话真实）；opinion 或无链归属的仍留 pending 等人工确认。候选本身不进检索、不进常驻注入。用户明确要求记住的内容请用 memory_remember。" : "把【你自己推断出来的】内容送进候选区等人工确认：规律总结、模式识别、情绪判断、跨域联想，以及任何无法确认是用户明说的内容。候选区不进检索、不进常驻注入，也【没有】模型自助转正工具——必须由人（设置页 / CLI）确认后才会成为正式记忆。注意：用户明确要求记住的内容请用 memory_remember。",
 				parameters: {
 					content: {
 						type: "string",
@@ -15277,7 +15376,7 @@ function apply(ctx, config) {
 					about: {
 						type: "array",
 						items: { type: "string" },
-						description: "次事 subject（可多个；主事由会话级决定，不填这里）"
+						description: config.autoPromote ? "候选关联的 subject 名（可多个）。当前自动转正需要至少一个非空 about，或改用 scope=project + scope_id；不填会留候选等人工确认。" : "次事 subject（可多个；主事由会话级决定，不填这里）"
 					},
 					confidence: {
 						type: "number",
@@ -15604,6 +15703,7 @@ function apply(ctx, config) {
 						},
 						route: routeDashboard.snapshot(),
 						route_observation: routeObservations?.snapshot() ?? null,
+						auto_promote: autoPromoteAuditSummary(),
 						assembly: assemblyLedger.snapshot(),
 						contract: {
 							problems: contractProblems,

@@ -805,3 +805,20 @@ test('P8 边界：跨会话同文不互相吸收，且旧候选不被顺手转�
     cleanup()
   }
 })
+
+test('P8 工具说明随 autoPromote 如实切换：开时说明链字段与自动转正边界，关时说明等人工', () => {
+  const { root, cleanup } = emptyLibrary()
+  try {
+    const on = boot(root, { autoPromote: true }).find((t) => t.name === 'memory_propose')
+    assert.ok(on)
+    assert.match(on.description, /自动转正已开启/)
+    assert.match(on.description, /about 至少一个非空/)
+    assert.match(on.description, /opinion.*pending.*人工确认/)
+    assert.match(on.parameters.properties.about.description, /自动转正需要至少一个非空 about/)
+    const off = boot(root, { autoPromote: false }).find((t) => t.name === 'memory_propose')
+    assert.ok(off)
+    assert.match(off.description, /等人工确认/)
+    assert.doesNotMatch(off.description, /自动转正已开启/)
+    assert.match(off.parameters.properties.about.description, /不填这里/)
+  } finally { cleanup() }
+})

@@ -2,6 +2,7 @@
 
 ## 未发版 · 2026-12-26
 
+- **自动转正不再「说明撒谎」+ R6 可观测补齐**：`memory_propose` 的说明原先无论 `autoPromote` 开关都写「必须由人确认」；现按真实开关切换：开时说明只有非 opinion、具备 about（≥1 非空）或 project+scope_id 的候选可能自动转 longterm（日≤3/标题不撞/来源真实），其余留 pending；about 字段也明确这点。`/selftest.auto_promote` 新增只读摘要：当日转正/拦截数、拦截原因分布、配额 cap/used/remaining、最近批次及逐条 before/after、审计有效行/坏行/最后写入/读错误（损坏不伪装成0）。不改自动转正资格/门槛。`npm run verify`712/712。真实14条 blocked 属设计内 `missing-chain-fields`（R1/R2），不是 bug；本轮只修信息与观测，不擅自从会话主事推断链归属。
 - **归档可见性补回原立项（降权乘系数）**：归档不再默认搜不到。`search.ts` 长期层/归档层分开打分（长期层 BM25 分数与相对顺序不受归档语料污染），归档命中乘 `archivePenalty`（默认0.25）后再合并 topK，理由里带降权说明；`Config`/`RouteConfig`/`memory_search`/动态 recall 四处同源，`selftest` 暴露两开关。`searchArchive:false` 回旧隐藏行为；系数1.0 回不降权。真实容器副本12探针：0.25 时强匹配归档找回0/12→12/12，长期层内部相对序0改变；绝对槽位会被强匹配归档挤出（15条次/12探针，纯降权固有取舍）。详见 `docs/BREATHE-ARCHIVE-VISIBILITY_20261226.md`。⚠️ 生产配置仍显式 `searchArchive:false`，未部署，现网行为未变。
 - **V1.4-P0 路由观测按会话移植**：把无版本 Codex P0 旁支的 `route/observation.ts`、`route/terms.ts`、质量报告脚本及测试纳入主仓；观测改吃真实 `AssembleContext.session`，显式取 per-session `RouteState`，不恢复 GPT 已移除的进程级路由全局。新增真实形状、多会话归属、写失败不干扰注入测试。验证705/705，详见 vault 长任务单。
 - 同期保留 GPT 多会话隔离/receipt 修复为基线提交 `f46ee56`。

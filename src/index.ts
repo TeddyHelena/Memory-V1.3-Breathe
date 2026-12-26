@@ -48,7 +48,7 @@ import { ChainStore } from './chains.js'
 import { emptyDecayPlan, planPublicationBatch } from './publication.js'
 import { loadPins, setPin } from './pins.js'
 import { readEvents } from './event-log.js'
-import { selectPromotable } from './promotion.js'
+import { selectPromotable, summarizeAutoPromoteAudit } from './promotion.js'
 import { chainPlanToDecayPlan } from './chain-adapter.js'
 import { monitorStartup, monitorSwitchOff, readStartups, setMonitorTimeZone } from './decay-monitor.js'
 import { InjectionLedger } from './injection-ledger.js'
@@ -1104,6 +1104,29 @@ function apply(ctx: any, config: any) {
       logger.warn(`[P8] 自动转正审计写失败（不阻断）：${e instanceof Error ? e.message : String(e)}`)
     }
   }
+  /** 【P8 · R6】自动转正观测：当日配额/拦截原因/最近批次字段/审计健康，供 /selftest 读取。 */
+  function autoPromoteAuditSummary() {
+    const rows: Record<string, unknown>[] = []
+    let badLines = 0
+    let error: string | null = null
+    try {
+      const raw = fs.readFileSync(autoPromoteAuditPath(config.containerRoot), 'utf-8')
+      for (const line of raw.split('\n')) {
+        if (!line.trim()) continue
+        try {
+          const parsed = JSON.parse(line)
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) rows.push(parsed)
+          else badLines++
+        } catch { badLines++ }
+      }
+    } catch (e) {
+      if ((e as { code?: string })?.code !== 'ENOENT') error = e instanceof Error ? e.message : String(e)
+    }
+    return summarizeAutoPromoteAudit(rows, {
+      badLines, error, enabled: Boolean(config.autoPromote), today: dayKey(new Date()), state: readAutoPromote(),
+      dayOf: (at) => typeof at === 'string' && Number.isFinite(Date.parse(at)) ? dayKey(new Date(at)) : '',
+    })
+  }
   function chainFieldsOf(input: unknown): { about: string[]; scope: unknown; scope_id: unknown; memory_type: unknown } {
     const o = (input ?? {}) as Record<string, unknown>
     const about = Array.isArray(o.about) ? o.about.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : []
@@ -2046,17 +2069,21 @@ output: {
         ctx.tools.register(
           defineTool({
             name: 'memory_propose',
-            description:
-              '把【你自己推断出来的】内容送进候选区等人工确认：规律总结、模式识别、情绪判断、跨域联想，' +
-              '以及任何无法确认是用户明说的内容。候选区不进检索、不进常驻注入，也【没有】模型自助转正工具——' +
-              '必须由人（设置页 / CLI）确认后才会成为正式记忆。注意：用户明确要求记住的内容请用 memory_remember。',
+            description: config.autoPromote
+              ? '把【你自己推断出来的】内容送进候选区：规律总结、模式识别、情绪判断、跨域联想，以及任何无法确认是用户明说的内容。' +
+                '当前自动转正已开启：仅非 opinion 且具备链归属（about 至少一个非空，或 scope=project 且 scope_id 非空）的候选，' +
+                '才可能由系统自动转正进 longterm（每活跃日≤3、标题不撞、来源会话真实）；opinion 或无链归属的仍留 pending 等人工确认。' +
+                '候选本身不进检索、不进常驻注入。用户明确要求记住的内容请用 memory_remember。'
+              : '把【你自己推断出来的】内容送进候选区等人工确认：规律总结、模式识别、情绪判断、跨域联想，' +
+                '以及任何无法确认是用户明说的内容。候选区不进检索、不进常驻注入，也【没有】模型自助转正工具——' +
+                '必须由人（设置页 / CLI）确认后才会成为正式记忆。注意：用户明确要求记住的内容请用 memory_remember。',
             parameters: {
               content: { type: 'string', required: true, description: '候选内容' },
               title: { type: 'string', required: true, description: '标题' },
               memory_type: { type: 'string', required: true, description: 'experience | world | opinion' },
               decay_type: { type: 'string', description: '衰减类型 core | recent | process。候选区缺省 process（快衰），一般不用显式给' },
               tags: { type: 'array', items: { type: 'string' }, description: '标签' },
-              about: { type: 'array', items: { type: 'string' }, description: '次事 subject（可多个；主事由会话级决定，不填这里）' },
+              about: { type: 'array', items: { type: 'string' }, description: config.autoPromote ? '候选关联的 subject 名（可多个）。当前自动转正需要至少一个非空 about，或改用 scope=project + scope_id；不填会留候选等人工确认。' : '次事 subject（可多个；主事由会话级决定，不填这里）' },
               confidence: { type: 'number', description: '模型自评置信度（仅参考，不参与判定）' },
               scope: { type: 'string', description: 'global | workspace | project' },
               scope_id: { type: 'string', description: 'scope 非 global 时必填' },
@@ -2388,6 +2415,7 @@ output: {
             },
             route: routeDashboard.snapshot(),
             route_observation: routeObservations?.snapshot() ?? null,
+            auto_promote: autoPromoteAuditSummary(),
             // 注入契约层的装配账本（2026-09-30）：见 src/injection.ts
             assembly: assemblyLedger.snapshot(),
             // 契约表自检结果（2026-10-03 接线）：静态检查，启动时算一次。
