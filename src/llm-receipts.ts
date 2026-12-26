@@ -35,6 +35,10 @@ export function sha256Text(text: string): string {
 /** 最近一次 L2 注入内容（按 session 保存，供 receipt 关联）。 */
 const lastInjection = new Map<string, { hash: string; text: string; at: number }>()
 
+export function clearInjection(sessionId: string): void {
+  lastInjection.delete(sessionId)
+}
+
 export function noteInjection(sessionId: string | undefined, text: string): void {
   const key = sessionId || 'unknown'
   const block = routeBlock(text) ?? text
@@ -63,8 +67,17 @@ function textOfMessages(messages: unknown): string {
 
 /** 从实际请求里找 L2 的【本轮唤起】段；只用于一致性核对，不替代 L2 hash。 */
 function findInjectionInMessages(messages: unknown): string | null {
-  const text = textOfMessages(messages)
-  return routeBlock(text)
+  // DSH marks runtime snapshots. Do not interpret user quotes or tool output
+  // as delivery evidence. Older untagged adapters retain their prior format.
+  if (!Array.isArray(messages)) return null
+  let tagged = false
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i]
+    if (!message?.source?.kind) continue
+    tagged = true
+    if (message.source.kind === 'runtime-context') return routeBlock(textOfMessages([message]))
+  }
+  return tagged ? null : routeBlock(textOfMessages(messages))
 }
 
 export interface LlmUsageReceipt {
@@ -130,11 +143,52 @@ export function recordLlmReceipt(root: string, options: unknown): LlmReceipt | n
       actual_injection_hash: actual ? sha256Text(actual) : null,
       injection_snapshot: injection ? 'last-route-render' : null,
     }
-    fs.appendFileSync(path.join(root, LLM_RECEIPTS_FILE), JSON.stringify(receipt) + '\n', 'utf8')
+    const file = path.join(root, LLM_RECEIPTS_FILE)
+    fs.appendFileSync(file, JSON.stringify(receipt) + '\n', 'utf8')
+    // A freshly generated UUID has no usage before its own receipt. Keep
+    // only an in-memory lower bound; no migration or extra ledger is needed.
+    try {
+      const { dev, ino, size } = fs.statSync(file)
+      if (starts.size >= 4096) starts.delete(starts.keys().next().value!)
+      starts.set(receipt.request_id, { file, dev, ino, size })
+    } catch { /* missing offsets use the restart path */ }
     return receipt
   } catch {
     return null
   }
+}
+
+const starts = new Map<string, { file: string; dev: number; ino: number; size: number }>()
+
+// Only inspect appended records. On restart, rotation, truncation or eviction,
+// scan in blocks and parse matching records only, including legacy ledgers.
+function previousUsage(file: string, id: string): LlmUsageReceipt | undefined {
+  const from = starts.get(id)
+  const fd = fs.openSync(file, 'r')
+  try {
+    const stat = fs.fstatSync(fd)
+    let pos = from?.file === file && from.dev === stat.dev && from.ino === stat.ino &&
+      stat.size >= from.size ? from.size : 0
+    if (pos === stat.size) return
+    const buffer = Buffer.allocUnsafe(Math.min(65536, stat.size - pos))
+    let rest = Buffer.alloc(0)
+    const needle = JSON.stringify(id)
+    while (pos < stat.size) {
+      const n = fs.readSync(fd, buffer, 0, Math.min(buffer.length, stat.size - pos), pos)
+      if (!n) break
+      pos += n
+      const data = Buffer.concat([rest, buffer.subarray(0, n)])
+      const end = pos === stat.size ? data.length : data.lastIndexOf(10) + 1
+      rest = data.subarray(end)
+      for (const line of data.toString('utf8', 0, end).split('\n')) {
+        if (!line.includes(needle)) continue
+        try {
+          const row = JSON.parse(line)
+          if (row?.kind === 'usage' && row.request_id === id) return row
+        } catch { /* an incomplete line cannot hide a later duplicate */ }
+      }
+    }
+  } finally { fs.closeSync(fd) }
 }
 
 /** 记录 provider 最终 usage；inputTokens 是未缓存输入，cache 字段分列。 */
@@ -154,19 +208,14 @@ export function recordLlmUsage(root: string, requestId: string, usage: unknown):
     const file = path.join(root, LLM_RECEIPTS_FILE)
     // 同一 request_id 的重复 usage：相同则丢弃；冲突则显式记冲突，不静默累加。
     try {
-      if (fs.existsSync(file)) {
-        for (const line of fs.readFileSync(file, 'utf8').trim().split('\n')) {
-          if (!line) continue
-          const prev = JSON.parse(line) as Partial<LlmUsageReceipt>
-          if (prev.kind === 'usage' && prev.request_id === requestId) {
-            const same = ['input_tokens','output_tokens','cache_read_tokens','cache_write_tokens']
-              .every((k) => (prev as any)[k] === (r as any)[k])
-            if (same) return null
-            const conflict = { ...r, kind: 'usage_conflict', kind_note: 'duplicate usage with different values', previous: prev }
-            fs.appendFileSync(file, JSON.stringify(conflict) + '\n', 'utf8')
-            return r
-          }
-        }
+      const prev = previousUsage(file, requestId)
+      if (prev) {
+        const same = (['input_tokens','output_tokens','cache_read_tokens','cache_write_tokens'] as const)
+          .every(k => prev[k] === r[k])
+        if (same) return null
+        const conflict = { ...r, kind: 'usage_conflict', kind_note: 'duplicate usage with different values', previous: prev }
+        fs.appendFileSync(file, JSON.stringify(conflict) + '\n', 'utf8')
+        return r
       }
     } catch { /* 去重失败不阻断记录 */ }
     fs.appendFileSync(file, JSON.stringify(r) + '\n', 'utf8')

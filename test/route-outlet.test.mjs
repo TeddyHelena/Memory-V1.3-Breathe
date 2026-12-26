@@ -144,7 +144,7 @@ test('出口件 ①：装配后 /selftest 能读到 route 真值，且与渲染�
 
     const routeCtx = booted.contexts.find((c) => c.name === 'memory-container:route')
     assert.ok(routeCtx, '路由段未注册')
-    const rendered = routeCtx.text()
+    const rendered = routeCtx.text({ session: { id: 'sess-probe' } })
     assert.match(rendered, /【本轮唤起】/)
     assert.match(rendered, /l01/, '夹具不成立：l01 应当被召回')
 
@@ -184,7 +184,7 @@ test('出口件 ①：没有 query 的装配记 empty-query，不粉饰成"注�
   const booted = boot(root)
   try {
     const routeCtx = booted.contexts.find((c) => c.name === 'memory-container:route')
-    assert.equal(routeCtx.text(), '', '没有 query 就不该注入')
+    assert.equal(routeCtx.text({ session: { id: 'sess-probe' } }), '', '没有 query 就不该注入')
 
     const res = await selftest(booted)
     const data = res.body.data
@@ -205,9 +205,9 @@ test('出口件 ①：同一轮多次装配不虚增轮数（queryKey 辨重）'
   try {
     userTurn(booted, '记忆 路由 仪表盘')
     const routeCtx = booted.contexts.find((c) => c.name === 'memory-container:route')
-    routeCtx.text()
-    routeCtx.text()
-    routeCtx.text()
+    routeCtx.text({ session: { id: 'sess-probe' } })
+    routeCtx.text({ session: { id: 'sess-probe' } })
+    routeCtx.text({ session: { id: 'sess-probe' } })
 
     const res = await selftest(booted)
     assert.equal(res.body.data.route.window.rounds, 3, '记的是 3 次装配')
@@ -216,4 +216,43 @@ test('出口件 ①：同一轮多次装配不虚增轮数（queryKey 辨重）'
     booted.dispose()
     fs.rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('窗口切换、缺失上下文和关闭重开均不借用其他会话的查询', () => {
+  const { root } = fixture()
+  const host = boot(root)
+  try {
+    const route = host.contexts.find(c => c.name === 'memory-container:route')
+    const a = { session: { id: 'A' } }, b = { session: { id: 'B' } }
+    const emit = (name, payload) => host.listeners.filter(l => l.event === name).forEach(l => l.handler(payload))
+    const claim = (agent, text) => emit('agent/inbox/claimed', {
+      agent, turn: 1, message: { source: { kind: 'user' }, content: [{ type: 'text', text }] },
+    })
+    claim(a, '记忆 路由 仪表盘')
+    assert.match(route.text(a), /l01/)
+    assert.equal(route.text(), '')
+    assert.equal(route.text(b), '')
+    claim(b, '天气')
+    assert.match(route.text(a), /l01/)
+    emit('session/disposed', a.session)
+    assert.equal(route.text({ session: { id: 'A' } }), '')
+    claim(a, '记忆 路由 仪表盘')
+    assert.match(route.text(a), /l01/)
+    claim(a, '')
+    assert.equal(route.text(a), '')
+  } finally { host.dispose(); fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('路由异常时不复用其他会话或上一轮的召回文本', async t => {
+  const { Router } = await import('../lib/route/router.js')
+  const { root } = fixture()
+  const host = boot(root)
+  try {
+    const route = host.contexts.find(c => c.name === 'memory-container:route')
+    const context = { session: { id: 'sess-probe' } }
+    userTurn(host, '记忆 路由 仪表盘')
+    assert.match(route.text(context), /l01/)
+    t.mock.method(Router.prototype, 'route', () => { throw Error('fixture failure') })
+    assert.equal(route.text(context), '')
+  } finally { host.dispose(); fs.rmSync(root, { recursive: true, force: true }) }
 })

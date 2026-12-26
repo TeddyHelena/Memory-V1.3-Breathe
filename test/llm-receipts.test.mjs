@@ -84,3 +84,39 @@ test('L3 usage：同 request_id 重复相同 usage 去重，冲突显式记录',
   assert.equal(lines.filter(x => x.kind === 'usage').length, 1)
   assert.equal(lines.filter(x => x.kind === 'usage_conflict').length, 1)
 })
+
+test('仅以当前 runtime-context 验证注入，不误认用户引用或旧快照', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'receipt-context-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const block = '【本轮唤起】\n- l01'
+  const snap = content => ({ source: { kind: 'runtime-context' }, content })
+  const quote = { source: { kind: 'user' }, content: block }
+  noteInjection('ctx', block)
+  const check = messages => recordLlmReceipt(root, { sessionId: 'ctx', messages })
+  assert.equal(check([snap(block), quote]).injection_hash_match, true)
+  assert.equal(check([snap(block), snap('empty'), quote]).injection_present, false)
+  assert.equal(check([quote]).injection_present, false)
+})
+
+test('新请求只查新增区间，交错写入、重载、坏行和换文件后仍可去重', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'receipt-offset-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = path.join(root, 'llm-receipts.jsonl')
+  fs.writeFileSync(file, 'x'.repeat(65528) + '\n')
+  const a = recordLlmReceipt(root, {}).request_id
+  const b = recordLlmReceipt(root, {}).request_id
+  const usage = { inputTokens: 24 }
+  assert.ok(recordLlmUsage(root, b, usage))
+  fs.appendFileSync(file, 'broken\n')
+  assert.ok(recordLlmUsage(root, a, usage))
+  assert.equal(recordLlmUsage(root, b, usage), null)
+  const fresh = await import('../lib/llm-receipts.js?reload')
+  assert.equal(fresh.recordLlmUsage(root, a, usage), null)
+  fs.renameSync(file, file + '.old')
+  fs.writeFileSync(file, JSON.stringify({ kind: 'usage', request_id: a, input_tokens: 24,
+    output_tokens: null, cache_read_tokens: null, cache_write_tokens: null }) + '\n' + ' '.repeat(70000) + '\n')
+  assert.equal(recordLlmUsage(root, a, usage), null)
+  fs.truncateSync(file)
+  assert.ok(recordLlmUsage(root, a, usage))
+  assert.equal(recordLlmUsage(root, a, usage), null)
+})

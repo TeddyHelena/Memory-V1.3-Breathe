@@ -1,4 +1,5 @@
 export declare function sha256Text(text: string): string;
+export declare function clearInjection(sessionId: string): void;
 export declare function noteInjection(sessionId: string | undefined, text: string): void;
 export interface LlmUsageReceipt {
     request_id: string;
